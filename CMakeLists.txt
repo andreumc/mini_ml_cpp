@@ -38,6 +38,14 @@ add_executable(mini_ml src/main.cpp)
 target_link_libraries(mini_ml PRIVATE mini_ml_lib)
 target_compile_options(mini_ml PRIVATE ${ML_WARNINGS})
 
+if(ML_BUILD_TESTS)
+  enable_testing()
+  add_executable(test_smoke test/test_smoke.cpp)
+  target_link_libraries(test_smoke PRIVATE mini_ml_lib)
+  target_compile_options(test_smoke PRIVATE ${ML_WARNINGS})
+  add_test(NAME test_smoke COMMAND test_smoke)
+endif()
+
 # Perfiles (Debug, Sanitize, Release, Bench)
 set(CMAKE_CXX_FLAGS_DEBUG "-O0 -g3 -fno-omit-frame-pointer")
 
