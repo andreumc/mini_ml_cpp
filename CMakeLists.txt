@@ -8,6 +8,16 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 option(ML_OPENMP "Habilitar paralelismo con OpenMP" ON)
 option(ML_BUILD_TESTS "Compilar tests unitarios con CTest" ON)
+option(ML_BUILD_BENCHMARKS "Compilar benchmarks" OFF)
+
+# Perfiles (Debug, Sanitize, Release, Bench)
+set(CMAKE_CXX_FLAGS_DEBUG "-O0 -g3 -fno-omit-frame-pointer")
+
+set(CMAKE_CXX_FLAGS_SANITIZE "-O1 -g3 -fno-omit-frame-pointer -fno-optimize-sibling-calls -fsanitize=address,undefined")
+set(CMAKE_EXE_LINKER_FLAGS_SANITIZE "-fsanitize=address,undefined")
+
+set(CMAKE_CXX_FLAGS_RELEASE "-O3 -march=native -fno-math-errno -DNDEBUG")
+set(CMAKE_CXX_FLAGS_BENCH "-O3 -march=native -fno-math-errno -DNDEBUG")
 
 find_package(Eigen3 3.3 REQUIRED NO_MODULE)
 
@@ -46,11 +56,8 @@ if(ML_BUILD_TESTS)
   add_test(NAME test_smoke COMMAND test_smoke)
 endif()
 
-# Perfiles (Debug, Sanitize, Release, Bench)
-set(CMAKE_CXX_FLAGS_DEBUG "-O0 -g3 -fno-omit-frame-pointer")
-
-set(CMAKE_CXX_FLAGS_SANITIZE "-O1 -g3 -fno-omit-frame-pointer -fno-optimize-sibling-calls -fsanitize=address,undefined")
-set(CMAKE_EXE_LINKER_FLAGS_SANITIZE "-fsanitize=address,undefined")
-
-set(CMAKE_CXX_FLAGS_RELEASE "-O3 -march=native -fno-math-errno -DNDEBUG")
-set(CMAKE_CXX_FLAGS_BENCH "-O3 -march=native -fno-math-errno -DNDEBUG")
+if(ML_BUILD_BENCHMARKS)
+  add_executable(bench_basic bench/bench_basic.cpp)
+  target_link_libraries(bench_basic PRIVATE mini_ml_lib)
+  target_compile_options(bench_basic PRIVATE ${ML_WARNINGS})
+endif()

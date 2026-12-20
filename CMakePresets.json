@@ -25,7 +25,10 @@
     {
       "name": "bench",
       "inherits": "base",
-      "cacheVariables": { "CMAKE_BUILD_TYPE": "Bench" }
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Bench",
+        "ML_BUILD_BENCHMARKS": "ON"
+      }
     }
   ],
   "buildPresets": [
