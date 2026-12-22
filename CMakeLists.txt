@@ -21,43 +21,65 @@ set(CMAKE_CXX_FLAGS_BENCH "-O3 -march=native -fno-math-errno -DNDEBUG")
 
 find_package(Eigen3 3.3 REQUIRED NO_MODULE)
 
-add_library(mini_ml_lib STATIC
-    src/mini_ml.cpp
-)
-target_include_directories(mini_ml_lib PUBLIC
+set(ML_WARNINGS -Wall -Wextra -Wpedantic -Wshadow -Wformat=2)
+
+# Capa core (tipos y utilidades header-only)
+add_library(mini_ml_core INTERFACE)
+add_library(mini_ml::core ALIAS mini_ml_core)
+target_include_directories(mini_ml_core INTERFACE
     ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
-target_link_libraries(mini_ml_lib PUBLIC Eigen3::Eigen)
+target_link_libraries(mini_ml_core INTERFACE Eigen3::Eigen)
 
 string(TOLOWER "${CMAKE_BUILD_TYPE}" _ml_build_type)
+set(_ml_use_openmp OFF)
 if(ML_OPENMP AND NOT _ml_build_type STREQUAL "sanitize")
   find_package(OpenMP)
   if(OpenMP_CXX_FOUND)
-    target_link_libraries(mini_ml_lib PUBLIC OpenMP::OpenMP_CXX)
-  else()
-    target_compile_options(mini_ml_lib PRIVATE -Wno-unknown-pragmas)
+    target_link_libraries(mini_ml_core INTERFACE OpenMP::OpenMP_CXX)
+    set(_ml_use_openmp ON)
   endif()
-else()
-  target_compile_options(mini_ml_lib PRIVATE -Wno-unknown-pragmas)
 endif()
 
-set(ML_WARNINGS -Wall -Wextra -Wpedantic -Wshadow -Wformat=2)
-target_compile_options(mini_ml_lib PRIVATE ${ML_WARNINGS})
+# Capa nn (modelos y entrenamiento)
+add_library(mini_ml_nn STATIC
+    src/nn/sequential.cpp
+)
+add_library(mini_ml::nn ALIAS mini_ml_nn)
+target_link_libraries(mini_ml_nn PUBLIC mini_ml::core)
+target_compile_options(mini_ml_nn PRIVATE ${ML_WARNINGS})
+if(NOT _ml_use_openmp)
+  target_compile_options(mini_ml_nn PRIVATE -Wno-unknown-pragmas)
+endif()
+
+# Target paraguas
+add_library(mini_ml_lib INTERFACE)
+add_library(mini_ml::mini_ml ALIAS mini_ml_lib)
+target_link_libraries(mini_ml_lib INTERFACE
+    mini_ml::core
+    mini_ml::nn
+)
 
 add_executable(mini_ml src/main.cpp)
-target_link_libraries(mini_ml PRIVATE mini_ml_lib)
+target_link_libraries(mini_ml PRIVATE mini_ml::mini_ml)
 target_compile_options(mini_ml PRIVATE ${ML_WARNINGS})
 
 if(ML_BUILD_TESTS)
   enable_testing()
+
   add_executable(test_smoke test/test_smoke.cpp)
-  target_link_libraries(test_smoke PRIVATE mini_ml_lib)
+  target_link_libraries(test_smoke PRIVATE mini_ml::mini_ml)
   target_compile_options(test_smoke PRIVATE ${ML_WARNINGS})
   add_test(NAME test_smoke COMMAND test_smoke)
+
+  add_executable(test_precision test/test_precision.cpp)
+  target_link_libraries(test_precision PRIVATE mini_ml::mini_ml)
+  target_compile_options(test_precision PRIVATE ${ML_WARNINGS})
+  add_test(NAME test_precision COMMAND test_precision)
 endif()
 
 if(ML_BUILD_BENCHMARKS)
   add_executable(bench_basic bench/bench_basic.cpp)
-  target_link_libraries(bench_basic PRIVATE mini_ml_lib)
+  target_link_libraries(bench_basic PRIVATE mini_ml::mini_ml)
   target_compile_options(bench_basic PRIVATE ${ML_WARNINGS})
 endif()

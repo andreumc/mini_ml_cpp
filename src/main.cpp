@@ -1,7 +1,7 @@
 #include <iomanip>
 #include <iostream>
 
-#include "mini_ml.hpp"
+#include <mini_ml/mini_ml.hpp>
 
 int main() {
   using mini_ml::Activation;

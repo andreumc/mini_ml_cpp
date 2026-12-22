@@ -1,4 +1,4 @@
-#include "mini_ml.hpp"
+#include <mini_ml/mini_ml.hpp>
 #include <Eigen/Dense>
 #include <chrono>
 #include <iomanip>
