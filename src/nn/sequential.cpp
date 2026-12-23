@@ -38,9 +38,11 @@ void SequentialModelT<Scalar>::init_parameters(uint32_t seed) {
     const uint32_t in_d = specs_[l].in_dim;
     const uint32_t out_d = specs_[l].out_dim;
 
-    // He uniforme para ReLU, Xavier/Glorot uniforme para Sigmoid / Linear
+    // He uniforme para ReLU / LeakyReLU, Xavier/Glorot uniforme para el resto
+    const bool use_he = (specs_[l].activation == Activation::ReLU ||
+                         specs_[l].activation == Activation::LeakyReLU);
     const Scalar scale =
-        (specs_[l].activation == Activation::ReLU)
+        use_he
             ? std::sqrt(static_cast<Scalar>(6) / static_cast<Scalar>(in_d))
             : std::sqrt(static_cast<Scalar>(6) /
                         static_cast<Scalar>(in_d + out_d));
@@ -90,17 +92,7 @@ Eigen::Ref<const MatrixT<Scalar>> SequentialModelT<Scalar>::forward_train(
     }
     Z.rowwise() += biases_[l];
 
-    switch (specs_[l].activation) {
-    case Activation::ReLU:
-      A = Z.cwiseMax(Scalar{0});
-      break;
-    case Activation::Sigmoid:
-      A = (Scalar{1} / (Scalar{1} + (-Z.array()).exp())).matrix();
-      break;
-    case Activation::Linear:
-      A = Z;
-      break;
-    }
+    activation_forward<Scalar>(Z, specs_[l].activation, A);
   }
   return buffers_.back().A.topRows(bs);
 }
@@ -146,19 +138,8 @@ void SequentialModelT<Scalar>::backward(
     auto Z = buffers_[l].Z.topRows(bs);
     auto dZ = buffers_[l].dZ.topRows(bs);
 
-    switch (specs_[l].activation) {
-    case Activation::ReLU:
-      dZ = (Z.array() > Scalar{0}).select(delta.array(), Scalar{0}).matrix();
-      break;
-    case Activation::Sigmoid: {
-      auto sig = buffers_[l].A.topRows(bs).array();
-      dZ = (delta.array() * sig * (Scalar{1} - sig)).matrix();
-      break;
-    }
-    case Activation::Linear:
-      dZ = delta;
-      break;
-    }
+    activation_backward<Scalar>(Z, buffers_[l].A.topRows(bs), delta,
+                                specs_[l].activation, dZ);
 
     if (l == 0) {
       buffers_[l].dW.noalias() = X_batch.transpose() * dZ;
@@ -318,17 +299,7 @@ MatrixT<Scalar> SequentialModelT<Scalar>::predict(const MatrixType &X) const {
   MatrixType current = X;
   for (size_t l = 0; l < specs_.size(); ++l) {
     MatrixType Z = (current * weights_[l]).rowwise() + biases_[l];
-    switch (specs_[l].activation) {
-    case Activation::ReLU:
-      current = Z.cwiseMax(Scalar{0});
-      break;
-    case Activation::Sigmoid:
-      current = (Scalar{1} / (Scalar{1} + (-Z.array()).exp())).matrix();
-      break;
-    case Activation::Linear:
-      current = std::move(Z);
-      break;
-    }
+    current = activation_forward<Scalar>(Z, specs_[l].activation);
   }
   return current;
 }

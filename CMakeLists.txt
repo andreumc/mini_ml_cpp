@@ -76,6 +76,11 @@ if(ML_BUILD_TESTS)
   target_link_libraries(test_precision PRIVATE mini_ml::mini_ml)
   target_compile_options(test_precision PRIVATE ${ML_WARNINGS})
   add_test(NAME test_precision COMMAND test_precision)
+
+  add_executable(test_activations test/test_activations.cpp)
+  target_link_libraries(test_activations PRIVATE mini_ml::mini_ml)
+  target_compile_options(test_activations PRIVATE ${ML_WARNINGS})
+  add_test(NAME test_activations COMMAND test_activations)
 endif()
 
 if(ML_BUILD_BENCHMARKS)

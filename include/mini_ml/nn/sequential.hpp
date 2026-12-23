@@ -3,11 +3,10 @@
 #include <cstdint>
 #include <vector>
 
+#include <mini_ml/core/activations.hpp>
 #include <mini_ml/core/types.hpp>
 
 namespace mini_ml {
-
-enum class Activation { ReLU, Sigmoid, Linear };
 
 enum class Loss { MSE, BinaryCrossEntropy };
 
