@@ -101,30 +101,9 @@ template <typename Scalar>
 Scalar SequentialModelT<Scalar>::compute_loss_and_grad(
     const Eigen::Ref<const MatrixType> &y_true,
     const Eigen::Ref<const MatrixType> &y_pred, Loss loss_type,
-    Eigen::Ref<MatrixType> d_loss) const {
-  const Scalar total = static_cast<Scalar>(y_true.size());
-
-  switch (loss_type) {
-  case Loss::MSE: {
-    const MatrixType diff = y_pred - y_true;
-    d_loss = (Scalar{2} / total) * diff;
-    return diff.squaredNorm() / total;
-  }
-  case Loss::BinaryCrossEntropy: {
-    // Provisional hasta introducir BCEWithLogits en el módulo de losses
-    const Scalar eps = ScalarTraits<Scalar>::bce_eps;
-    const Scalar one = Scalar{1};
-    const auto yp = y_pred.array().max(eps).min(one - eps).eval();
-    const auto yt = y_true.array();
-
-    const Scalar loss =
-        -(yt * yp.log() + (one - yt) * (one - yp).log()).sum() / total;
-    const auto denom = (yp * (one - yp)).max(eps).eval();
-    d_loss = ((yp - yt) / denom / total).matrix();
-    return loss;
-  }
-  }
-  throw std::invalid_argument("Función de pérdida no soportada.");
+    Eigen::Ref<MatrixType> d_loss, Scalar huber_delta) const {
+  return loss_and_grad<Scalar>(y_true, y_pred, loss_type, d_loss,
+                               huber_delta);
 }
 
 template <typename Scalar>
@@ -214,6 +193,18 @@ void SequentialModelT<Scalar>::fit(const MatrixType &X, const MatrixType &y,
       config.learning_rate <= Scalar{0}) {
     throw std::invalid_argument("learning_rate debe ser finito y > 0.");
   }
+  if ((config.loss == Loss::BCEWithLogits ||
+       config.loss == Loss::SoftmaxCrossEntropy) &&
+      specs_.back().activation != Activation::Linear) {
+    throw std::invalid_argument(
+        "Las pérdidas con logits requieren Activation::Linear en la capa de "
+        "salida.");
+  }
+  if (config.loss == Loss::Huber &&
+      (!std::isfinite(config.huber_delta) ||
+       config.huber_delta <= Scalar{0})) {
+    throw std::invalid_argument("huber_delta debe ser finito y > 0.");
+  }
 
   init_parameters(config.seed);
 
@@ -251,7 +242,8 @@ void SequentialModelT<Scalar>::fit(const MatrixType &X, const MatrixType &y,
 
       if (batch_size == num_samples) {
         Eigen::Ref<const MatrixType> preds = forward_train(X);
-        batch_loss = compute_loss_and_grad(y, preds, config.loss, d_loss);
+        batch_loss = compute_loss_and_grad(y, preds, config.loss, d_loss,
+                                           config.huber_delta);
         backward(X, d_loss);
       } else {
         for (Eigen::Index i = 0; i < current_bs; ++i) {
@@ -265,8 +257,8 @@ void SequentialModelT<Scalar>::fit(const MatrixType &X, const MatrixType &y,
         auto d_loss_view = d_loss.topRows(current_bs);
 
         Eigen::Ref<const MatrixType> preds = forward_train(X_view);
-        batch_loss =
-            compute_loss_and_grad(y_view, preds, config.loss, d_loss_view);
+        batch_loss = compute_loss_and_grad(y_view, preds, config.loss,
+                                           d_loss_view, config.huber_delta);
         backward(X_view, d_loss_view);
       }
 

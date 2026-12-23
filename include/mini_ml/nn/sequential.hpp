@@ -4,11 +4,10 @@
 #include <vector>
 
 #include <mini_ml/core/activations.hpp>
+#include <mini_ml/core/losses.hpp>
 #include <mini_ml/core/types.hpp>
 
 namespace mini_ml {
-
-enum class Loss { MSE, BinaryCrossEntropy };
 
 enum class Optimizer { SGD, Adam };
 
@@ -23,6 +22,7 @@ template <typename Scalar> struct TrainingConfigT {
                 "mini_ml solo soporta float y double.");
 
   Loss loss = Loss::MSE;
+  Scalar huber_delta = kDefaultHuberDelta<Scalar>;
   Optimizer optimizer = Optimizer::Adam;
   Scalar learning_rate = static_cast<Scalar>(0.001);
   uint32_t epochs = 100;
@@ -76,8 +76,8 @@ private:
   forward_train(const Eigen::Ref<const MatrixType> &X_batch);
   Scalar compute_loss_and_grad(const Eigen::Ref<const MatrixType> &y_true,
                                const Eigen::Ref<const MatrixType> &y_pred,
-                               Loss loss_type,
-                               Eigen::Ref<MatrixType> d_loss) const;
+                               Loss loss_type, Eigen::Ref<MatrixType> d_loss,
+                               Scalar huber_delta) const;
   void backward(const Eigen::Ref<const MatrixType> &X_batch,
                 const Eigen::Ref<const MatrixType> &d_loss);
   void optimize(const ConfigType &config);

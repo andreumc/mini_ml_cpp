@@ -81,6 +81,11 @@ if(ML_BUILD_TESTS)
   target_link_libraries(test_activations PRIVATE mini_ml::mini_ml)
   target_compile_options(test_activations PRIVATE ${ML_WARNINGS})
   add_test(NAME test_activations COMMAND test_activations)
+
+  add_executable(test_losses test/test_losses.cpp)
+  target_link_libraries(test_losses PRIVATE mini_ml::mini_ml)
+  target_compile_options(test_losses PRIVATE ${ML_WARNINGS})
+  add_test(NAME test_losses COMMAND test_losses)
 endif()
 
 if(ML_BUILD_BENCHMARKS)
