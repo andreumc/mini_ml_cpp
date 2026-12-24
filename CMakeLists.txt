@@ -41,6 +41,11 @@ if(ML_OPENMP AND NOT _ml_build_type STREQUAL "sanitize")
   endif()
 endif()
 
+# Capa autograd (tensor y grafo dinámico header-only)
+add_library(mini_ml_autograd INTERFACE)
+add_library(mini_ml::autograd ALIAS mini_ml_autograd)
+target_link_libraries(mini_ml_autograd INTERFACE mini_ml::core)
+
 # Capa nn (modelos y entrenamiento)
 add_library(mini_ml_nn STATIC
     src/nn/sequential.cpp
@@ -57,6 +62,7 @@ add_library(mini_ml_lib INTERFACE)
 add_library(mini_ml::mini_ml ALIAS mini_ml_lib)
 target_link_libraries(mini_ml_lib INTERFACE
     mini_ml::core
+    mini_ml::autograd
     mini_ml::nn
 )
 
@@ -91,6 +97,11 @@ if(ML_BUILD_TESTS)
   target_link_libraries(test_gradcheck PRIVATE mini_ml::mini_ml)
   target_compile_options(test_gradcheck PRIVATE ${ML_WARNINGS})
   add_test(NAME test_gradcheck COMMAND test_gradcheck)
+
+  add_executable(test_tensor test/test_tensor.cpp)
+  target_link_libraries(test_tensor PRIVATE mini_ml::mini_ml)
+  target_compile_options(test_tensor PRIVATE ${ML_WARNINGS})
+  add_test(NAME test_tensor COMMAND test_tensor)
 endif()
 
 if(ML_BUILD_BENCHMARKS)
