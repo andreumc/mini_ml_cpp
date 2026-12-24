@@ -1,10 +1,11 @@
 # mini_ml_cpp
 
-Librería modular de aprendizaje automático y redes neuronales en C++17 apoyada
-en Eigen3. Evolución orientada a arquitectura moderna del proyecto de bajo nivel
-[`mini_ml_c`](https://github.com/zAndreu/mini_ml_c), con foco en claridad
-matemática, estabilidad numérica, tests automáticos con sanitizers e inferencia
-eficiente en CPU.
+Motor modular de redes neuronales en C++17 apoyado en Eigen3, orientado a
+claridad matemática, estabilidad numérica, verificación automática con
+sanitizers e inferencia eficiente en CPU (con soporte preparado para backend
+CUDA opcional). Evolución en C++ del proyecto de bajo nivel
+[`mini_ml_c`](https://github.com/zAndreu/mini_ml_c), reservando los modelos
+clásicos de aprendizaje automático para la rama en C (proximamente).
 
 ## Características (v1.1.0)
 
@@ -128,14 +129,24 @@ mini_ml::Matrix preds = model.predict(X);
   parametrizada (`float`/`double`), `LeakyReLU`/`Tanh`/`Softmax`, pérdidas
   fusionadas (`BCEWithLogits`, `SoftmaxCrossEntropy`) y verificación numérica de
   gradientes (_gradcheck_ en `double`).
-- **v2.0.0:** motor de _autograd_ con `NoGradGuard`, optimizadores desacoplados
-  (`SGD` momentum/Nesterov, `RMSprop`, `AdamW`, _clipping_, _LR schedulers_),
-  capas modulares (`Module`, `Dense`, `Dropout`), `DataLoader`/CSV/preprocesado,
-  validación con _early stopping_ y referencia cruzada frente a NumPy/PyTorch.
-- **v2.1.0 – v2.3.0:** modelos clásicos sobre Eigen (`QR`/`LDLT`, logística,
-  KNN, K-Means), métricas, serialización binaria con checkpoints, cuantización
-  PTQ `int8` con inferencia _zero-allocation_ e interoperabilidad con
-  `mini_ml_c`.
+- **v2.0.0:** motor de _autograd_ dinámico (`Tensor` con abstracción `Device`
+  preparada para GPU), `NoGradGuard` y exportación `.dot`; optimizadores
+  desacoplados (`SGD` momentum/Nesterov, `RMSprop`, `AdamW`, _clipping_,
+  _LR schedulers_); capas modulares (`Module`, `Dense`, `Dropout`) con camino
+  de inferencia desacoplado; `DataLoader`/CSV/preprocesado; validación con
+  _early stopping_ y `partial_fit`; referencia cruzada frente a NumPy/PyTorch;
+  empaquetado CMake (`install()`, `mini_mlConfig.cmake` y `FetchContent`).
+- **v2.1.0:** métricas de evaluación (`accuracy`, matriz de confusión, `F1`,
+  $R^2$, logger CSV) y serialización binaria versionada con checkpoints del
+  optimizador.
+- **v2.2.0:** cuantización PTQ `int8` con inferencia entera (`int8 -> int32`),
+  `InferenceEngine` _zero-allocation_ con benchmark de latencia p99,
+  interoperabilidad con PyTorch y `mini_ml_c`, y ejemplo _end-to-end_ orientado
+  a robótica/sensores.
+- **v3.0.0 – v3.2.0 (etapa opcional):** series temporales (`LayerNorm`, `GELU`,
+  `Conv1D`), visión ligera (`Tensor4D`, `Conv2D`, _pooling_, `BatchNorm2D`) y
+  backend opcional CUDA (`cuBLAS` y _kernels_ propios tras
+  `-DML_ENABLE_CUDA=ON`, manteniendo CPU/Eigen por defecto).
 
 ## Licencia
 
