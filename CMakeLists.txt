@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(mini_ml VERSION 1.0.0 LANGUAGES CXX)
+project(mini_ml VERSION 1.1.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -86,6 +86,11 @@ if(ML_BUILD_TESTS)
   target_link_libraries(test_losses PRIVATE mini_ml::mini_ml)
   target_compile_options(test_losses PRIVATE ${ML_WARNINGS})
   add_test(NAME test_losses COMMAND test_losses)
+
+  add_executable(test_gradcheck test/test_gradcheck.cpp)
+  target_link_libraries(test_gradcheck PRIVATE mini_ml::mini_ml)
+  target_compile_options(test_gradcheck PRIVATE ${ML_WARNINGS})
+  add_test(NAME test_gradcheck COMMAND test_gradcheck)
 endif()
 
 if(ML_BUILD_BENCHMARKS)

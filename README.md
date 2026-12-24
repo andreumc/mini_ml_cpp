@@ -6,22 +6,31 @@ en Eigen3. Evolución orientada a arquitectura moderna del proyecto de bajo nive
 matemática, estabilidad numérica, tests automáticos con sanitizers e inferencia
 eficiente en CPU.
 
-## Características (v1.0.0)
+## Características (v1.1.0)
 
-- Modelo secuencial `SequentialModel` encapsulado (sin estado global estático)
-  construido sobre matrices `RowMajor` de Eigen (`float32`).
-- Capas densas configurables con activaciones `ReLU`, `Sigmoid` y `Linear`.
-- Inicialización diferenciada de parámetros: He (Kaiming) uniforme para `ReLU` y
-  Xavier/Glorot uniforme para `Sigmoid` y `Linear`, con semilla determinista.
-- Funciones de pérdida `MSE` y `BinaryCrossEntropy` con cálculo conjunto de
-  pérdida y gradiente.
+- Arquitectura modular bajo `include/mini_ml/` con targets CMake por capas
+  (`mini_ml::core`, `mini_ml::nn`, `mini_ml::mini_ml`).
+- Precisión parametrizada con plantillas `float` (`Matrixf`, `SequentialModelf`)
+  y `double` (`Matrixd`, `SequentialModeld`) en el mismo binario sobre matrices
+  `RowMajor` de Eigen con instanciación explícita.
+- Modelo secuencial `SequentialModelT<Scalar>` encapsulado (sin estado global
+  estático) con capas densas configurables e inicialización diferenciada: He
+  (Kaiming) uniforme para `ReLU` y `LeakyReLU`, y Xavier/Glorot uniforme para el
+  resto, con semilla determinista.
+- Activaciones vectorizadas y estables: `ReLU`, `LeakyReLU`, `Sigmoid`, `Tanh`,
+  `Softmax` y `Linear`.
+- Pérdidas de regresión (`MSE`, `MAE`, `Huber`) y clasificación fusionada
+  (`BCEWithLogits`, `SoftmaxCrossEntropy` con `log-sum-exp`), manteniendo
+  `BinaryCrossEntropy`.
 - Optimizadores `SGD` y `Adam` (con corrección de sesgo).
 - Entrenamiento _full-batch_ y _mini-batch_ con barajado determinista y vistas
   `.topRows()` para reutilizar buffers sin reiniciar el estado de Adam en lotes
   incompletos.
+- Verificación numérica de gradientes en `double` por diferencias finitas
+  centradas (`gradcheck.hpp`).
 - Compilación con CMake Presets (`debug`, `sanitize`, `release`, `bench`),
-  Ninja, soporte OpenMP opcional, CTest e integración continua con GitHub
-  Actions.
+  Ninja, soporte OpenMP opcional, suite de 5 tests en CTest e integración
+  continua con GitHub Actions (`release` y `sanitize`).
 
 ## Estructura del proyecto
 
@@ -29,16 +38,30 @@ eficiente en CPU.
 .
 ├── .github/
 │   └── workflows/
-│       └── ci.yml           # CI con presets release y sanitize
+│       └── ci.yml                  # CI con presets release y sanitize
 ├── bench/
-│   └── bench_basic.cpp      # Benchmark de GEMM (8192x8192) y MLP denso
+│   └── bench_basic.cpp             # Benchmark de GEMM (8192x8192) y MLP denso
 ├── include/
-│   └── mini_ml.hpp          # API pública de v1.0.0
+│   └── mini_ml/
+│       ├── core/
+│       │   ├── activations.hpp     # Activaciones vectorizadas y derivadas
+│       │   ├── gradcheck.hpp       # Verificación numérica de gradientes (double)
+│       │   ├── losses.hpp          # Pérdidas de regresión y clasificación fusionada
+│       │   └── types.hpp           # Tipos RowMajor y traits float/double
+│       ├── nn/
+│       │   └── sequential.hpp      # Modelo secuencial parametrizado por precisión
+│       └── mini_ml.hpp             # Cabecera paraguas de la API pública
 ├── src/
-│   ├── main.cpp             # Ejemplo mínimo ejecutable (XOR)
-│   └── mini_ml.cpp          # Implementación del modelo secuencial
+│   ├── nn/
+│   │   └── sequential.cpp          # Implementación e instanciación explícita float/double
+│   └── main.cpp                    # Ejemplo mínimo ejecutable (XOR)
 ├── test/
-│   └── test_smoke.cpp       # Tests automáticos (mini-batch, XOR, validaciones)
+│   ├── test_activations.cpp        # Tests de activaciones y estabilidad numérica
+│   ├── test_gradcheck.cpp          # Tests de gradcheck y cadena MLP de 2 capas
+│   ├── test_losses.cpp             # Tests de pérdidas y variantes fusionadas
+│   ├── test_precision.cpp          # Tests de precisión float/double y reproducibilidad
+│   └── test_smoke.cpp              # Tests automáticos (mini-batch, XOR, validaciones)
+├── .gitignore
 ├── CMakeLists.txt
 ├── CMakePresets.json
 ├── LICENSE
@@ -81,7 +104,7 @@ ln -sf build/release/compile_commands.json compile_commands.json
 ## Uso rápido
 
 ```cpp
-#include "mini_ml.hpp"
+#include <mini_ml/mini_ml.hpp>
 
 mini_ml::SequentialModel model;
 model.add_layer(2, 8, mini_ml::Activation::ReLU);
@@ -101,9 +124,10 @@ mini_ml::Matrix preds = model.predict(X);
 
 ## Hoja de ruta
 
-- **v1.1.0:** precisión parametrizada (`float`/`double`), `LeakyReLU`/`Tanh`/
-  `Softmax`, pérdidas fusionadas (`BCEWithLogits`, `Softmax + Cross-Entropy`) y
-  verificación numérica de gradientes (_gradcheck_ en `double`).
+- **v1.1.0 (completada):** modularización en `include/mini_ml/`, precisión
+  parametrizada (`float`/`double`), `LeakyReLU`/`Tanh`/`Softmax`, pérdidas
+  fusionadas (`BCEWithLogits`, `SoftmaxCrossEntropy`) y verificación numérica de
+  gradientes (_gradcheck_ en `double`).
 - **v2.0.0:** motor de _autograd_ con `NoGradGuard`, optimizadores desacoplados
   (`SGD` momentum/Nesterov, `RMSprop`, `AdamW`, _clipping_, _LR schedulers_),
   capas modulares (`Module`, `Dense`, `Dropout`), `DataLoader`/CSV/preprocesado,
