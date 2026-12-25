@@ -1,10 +1,13 @@
 #pragma once
 
 #include <cstddef>
+#include <functional>
 #include <memory>
 #include <stdexcept>
 #include <string>
+#include <unordered_set>
 #include <utility>
+#include <vector>
 
 #include <mini_ml/core/types.hpp>
 
@@ -30,6 +33,7 @@ public:
   using MatrixType = MatrixT<Scalar>;
   using MapType = Eigen::Map<MatrixType>;
   using ConstMapType = Eigen::Map<const MatrixType>;
+  using BackwardFn = std::function<void(const MatrixType &)>;
 
   struct Impl {
     Device device = Device::CPU;
@@ -40,6 +44,11 @@ public:
     MatrixType grad;
     bool has_grad = false;
     bool requires_grad = false;
+
+    // Metadatos del grafo computacional dinámico
+    std::string op_name;
+    std::vector<std::shared_ptr<Impl>> parents;
+    BackwardFn backward_fn;
   };
 
   TensorT() : impl_(std::make_shared<Impl>()) {}
@@ -110,9 +119,12 @@ public:
   bool is_cpu() const { return impl_->device == Device::CPU; }
   bool is_cuda() const { return impl_->device == Device::CUDA; }
   bool is_view() const { return impl_->external_ptr != nullptr; }
-  bool same_storage(const TensorT &other) const {
-    return impl_ == other.impl_;
-  }
+  bool same_storage(const TensorT &other) const { return impl_ == other.impl_; }
+
+  // Metadatos de autograd
+  bool is_leaf() const { return impl_->parents.empty(); }
+  const std::string &op_name() const { return impl_->op_name; }
+  std::size_t num_parents() const { return impl_->parents.size(); }
 
   // Acceso a datos (CPU)
   Scalar *data_ptr() {
@@ -170,8 +182,7 @@ public:
   Scalar item() const {
     ensure_cpu("Tensor::item");
     if (impl_->rows != 1 || impl_->cols != 1) {
-      throw std::logic_error(
-          "Tensor::item: solo es válido para tensores 1x1.");
+      throw std::logic_error("Tensor::item: solo es válido para tensores 1x1.");
     }
     return const_view()(0, 0);
   }
@@ -223,7 +234,71 @@ public:
     }
   }
 
-  // Copia profunda y transferencia de dispositivo
+  // Registro de nodo en el grafo y retropropagación en orden topológico inverso
+  void set_autograd(std::string op, std::vector<std::shared_ptr<Impl>> parents,
+                    BackwardFn backward_fn) {
+    impl_->requires_grad = true;
+    impl_->op_name = std::move(op);
+    impl_->parents = std::move(parents);
+    impl_->backward_fn = std::move(backward_fn);
+  }
+
+  void backward(const Eigen::Ref<const MatrixType> &grad_output) {
+    ensure_cpu("Tensor::backward");
+    if (!impl_->requires_grad) {
+      throw std::logic_error(
+          "Tensor::backward: el tensor no requiere gradiente.");
+    }
+    if (grad_output.rows() != impl_->rows ||
+        grad_output.cols() != impl_->cols) {
+      throw std::invalid_argument(
+          "Tensor::backward: dimensiones de grad_output incompatibles.");
+    }
+
+    std::vector<Impl *> topo;
+    std::unordered_set<const Impl *> visited;
+    auto build_topo = [&](auto &self, Impl *node) -> void {
+      if (node == nullptr || !visited.insert(node).second) {
+        return;
+      }
+      for (const auto &parent : node->parents) {
+        self(self, parent.get());
+      }
+      topo.push_back(node);
+    };
+    build_topo(build_topo, impl_.get());
+
+    // Reinicia gradientes de nodos intermedios (no hoja) para que llamadas
+    // repetidas o sobre subgrafos compartidos no dupliquen su contribución.
+    for (Impl *node : topo) {
+      if (!node->parents.empty() && node->has_grad) {
+        node->grad.setZero();
+        node->has_grad = false;
+      }
+    }
+
+    accumulate_grad(grad_output);
+
+    for (auto it = topo.rbegin(); it != topo.rend(); ++it) {
+      Impl *node = *it;
+      if (node->requires_grad && node->backward_fn && node->has_grad) {
+        node->backward_fn(node->grad);
+      }
+    }
+  }
+
+  void backward() {
+    ensure_cpu("Tensor::backward");
+    if (impl_->rows != 1 || impl_->cols != 1) {
+      throw std::logic_error(
+          "Tensor::backward: sin grad_output solo se permite en tensores "
+          "escalares (1x1).");
+    }
+    const MatrixType ones = MatrixType::Ones(1, 1);
+    backward(ones);
+  }
+
+  // Copia profunda, desconexión del grafo y transferencia de dispositivo
   TensorT clone(bool keep_requires_grad = false) const {
     ensure_cpu("Tensor::clone");
     MatrixType copy(impl_->rows, impl_->cols);
@@ -233,6 +308,8 @@ public:
     return from_matrix(std::move(copy),
                        keep_requires_grad ? impl_->requires_grad : false);
   }
+
+  TensorT detach() const { return clone(false); }
 
   TensorT to(Device target_device) const {
     if (target_device == impl_->device) {
@@ -255,8 +332,8 @@ private:
   static void validate_shape(Eigen::Index num_rows, Eigen::Index num_cols,
                              const char *caller) {
     if (num_rows < 0 || num_cols < 0) {
-      throw std::invalid_argument(
-          std::string(caller) + ": las dimensiones deben ser >= 0.");
+      throw std::invalid_argument(std::string(caller) +
+                                  ": las dimensiones deben ser >= 0.");
     }
   }
 

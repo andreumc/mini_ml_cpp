@@ -1,5 +1,6 @@
 #pragma once
 
+#include <mini_ml/autograd/autograd.hpp>
 #include <mini_ml/autograd/tensor.hpp>
 #include <mini_ml/core/activations.hpp>
 #include <mini_ml/core/gradcheck.hpp>

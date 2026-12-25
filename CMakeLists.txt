@@ -102,6 +102,11 @@ if(ML_BUILD_TESTS)
   target_link_libraries(test_tensor PRIVATE mini_ml::mini_ml)
   target_compile_options(test_tensor PRIVATE ${ML_WARNINGS})
   add_test(NAME test_tensor COMMAND test_tensor)
+
+  add_executable(test_autograd_ops test/test_autograd_ops.cpp)
+  target_link_libraries(test_autograd_ops PRIVATE mini_ml::mini_ml)
+  target_compile_options(test_autograd_ops PRIVATE ${ML_WARNINGS})
+  add_test(NAME test_autograd_ops COMMAND test_autograd_ops)
 endif()
 
 if(ML_BUILD_BENCHMARKS)
