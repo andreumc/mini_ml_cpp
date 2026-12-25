@@ -56,12 +56,12 @@ template <typename Fn> void check_throws_invalid_arg(Fn &&fn, const char *msg) {
 
 void test_polynomial_and_failure_detection() {
   Matrixd X(2, 3);
-  X << -1.2, 0.5, 2.0,
-        0.7, -0.8, 1.3;
+  X << -1.2, 0.5, 2.0, 0.7, -0.8, 1.3;
   const Matrixd X_orig = X;
 
   auto f = [&]() {
-    return (X.array().cube() - 2.0 * X.array().square() + 0.5 * X.array()).sum();
+    return (X.array().cube() - 2.0 * X.array().square() + 0.5 * X.array())
+        .sum();
   };
 
   Matrixd analytic =
@@ -81,15 +81,13 @@ void test_polynomial_and_failure_detection() {
   check(bad.worst_row == 1 && bad.worst_col == 2,
         "gradcheck debe señalar exactamente la coordenada errónea (1, 2)");
 
-  // Escalas mixtas: (0, 0) pasa con abs_err=5e-4 (escala 1000), (1, 1) falla con
-  // abs_err=1e-4 (escala 0). worst_row/worst_col debe señalar la coordenada que
-  // realmente falla.
+  // Escalas mixtas: (0, 0) pasa con abs_err=5e-4 (escala 1000), (1, 1) falla
+  // con abs_err=1e-4 (escala 0). worst_row/worst_col debe señalar la coordenada
+  // que realmente falla.
   Matrixd M(2, 2);
-  M << 1.0, 2.0,
-       3.0, 4.0;
+  M << 1.0, 2.0, 3.0, 4.0;
   Matrixd weights(2, 2);
-  weights << 1000.0, 1.0,
-                1.0, 0.0;
+  weights << 1000.0, 1.0, 1.0, 0.0;
   auto f_mixed = [&]() { return (M.array() * weights.array()).sum(); };
   Matrixd g_mixed = weights;
   g_mixed(0, 0) += 5e-4; // tol = 1e-6 + 1e-5 * 1000 = 1e-2 -> pasa
@@ -102,7 +100,9 @@ void test_polynomial_and_failure_detection() {
   // Soporte de RowVectord (sesgos)
   RowVectord b(4);
   b << -0.5, 0.2, 1.1, -1.7;
-  auto fb = [&]() { return (b.array().sin() + 0.5 * b.array().square()).sum(); };
+  auto fb = [&]() {
+    return (b.array().sin() + 0.5 * b.array().square()).sum();
+  };
   RowVectord grad_b = (b.array().cos() + b.array()).matrix();
   const GradCheckResult ok_b = check_gradient(b, grad_b, fb);
   check_grad_ok(ok_b, "gradcheck debe funcionar sobre RowVectord");
@@ -110,7 +110,9 @@ void test_polynomial_and_failure_detection() {
   // Soporte de Vectord (vectores columna)
   Vectord v(3);
   v << 0.4, -1.3, 0.9;
-  auto fv = [&]() { return (v.array().exp() - 0.25 * v.array().square()).sum(); };
+  auto fv = [&]() {
+    return (v.array().exp() - 0.25 * v.array().square()).sum();
+  };
   Vectord grad_v = (v.array().exp() - 0.5 * v.array()).matrix();
   const GradCheckResult ok_v = check_gradient(v, grad_v, fv);
   check_grad_ok(ok_v, "gradcheck debe funcionar sobre Vectord");
@@ -118,17 +120,15 @@ void test_polynomial_and_failure_detection() {
 
 void test_activations_via_gradcheck() {
   Matrixd Z(2, 3);
-  Z << -1.4, 0.6, 1.8,
-        0.9, -0.7, 2.2;
+  Z << -1.4, 0.6, 1.8, 0.9, -0.7, 2.2;
 
   Matrixd upstream(2, 3);
-  upstream << 0.5, -1.1, 0.4,
-             -0.3,  0.8, 1.2;
+  upstream << 0.5, -1.1, 0.4, -0.3, 0.8, 1.2;
 
   constexpr double alpha = 0.15;
   const Activation acts[] = {
-      Activation::ReLU,    Activation::LeakyReLU, Activation::Sigmoid,
-      Activation::Tanh,    Activation::Softmax,   Activation::Linear,
+      Activation::ReLU, Activation::LeakyReLU, Activation::Sigmoid,
+      Activation::Tanh, Activation::Softmax,   Activation::Linear,
   };
 
   for (Activation act : acts) {
@@ -147,12 +147,10 @@ void test_losses_via_gradcheck() {
   constexpr double delta = 0.75;
 
   Matrixd y_true(2, 3);
-  y_true << 0.6, 0.3, 0.1,
-            0.2, 0.2, 0.6;
+  y_true << 0.6, 0.3, 0.1, 0.2, 0.2, 0.6;
 
   Matrixd y_pred(2, 3);
-  y_pred << 1.6, -0.5, 0.45,
-           -0.8,  0.7, 1.7;
+  y_pred << 1.6, -0.5, 0.45, -0.8, 0.7, 1.7;
 
   const Loss losses[] = {
       Loss::MSE,
@@ -174,11 +172,9 @@ void test_losses_via_gradcheck() {
 
   // BinaryCrossEntropy sobre probabilidades en (0, 1)
   Matrixd p(2, 2);
-  p << 0.25, 0.8,
-       0.7, 0.35;
+  p << 0.25, 0.8, 0.7, 0.35;
   Matrixd yb(2, 2);
-  yb << 0.0, 1.0,
-        1.0, 0.0;
+  yb << 0.0, 1.0, 1.0, 0.0;
   Matrixd d_bce(2, 2);
   (void)loss_and_grad<double>(yb, p, Loss::BinaryCrossEntropy, d_bce);
   const GradCheckResult res_bce = check_gradient(p, d_bce, [&]() {
@@ -192,13 +188,10 @@ void test_two_layer_mlp_chain() {
   // 1) Tanh + SoftmaxCrossEntropy (multiclase)
   // 2) LeakyReLU + BCEWithLogits (binaria)
   Matrixd X(2, 3);
-  X <<  0.8, -0.4,  0.5,
-       -0.5,  0.9, -0.3;
+  X << 0.8, -0.4, 0.5, -0.5, 0.9, -0.3;
 
   Matrixd W1(3, 4);
-  W1 <<  0.6, -0.5,  0.4, -0.7,
-        -0.3,  0.8, -0.6,  0.5,
-         0.5,  0.3, -0.4,  0.6;
+  W1 << 0.6, -0.5, 0.4, -0.7, -0.3, 0.8, -0.6, 0.5, 0.5, 0.3, -0.4, 0.6;
 
   RowVectord b1(4);
   b1 << 0.2, -0.3, 0.4, -0.1;
@@ -206,16 +199,12 @@ void test_two_layer_mlp_chain() {
   // --- Caso 1: 3 -> 4 (Tanh) -> 3 (Linear) + SoftmaxCrossEntropy ---
   {
     Matrixd W2(4, 3);
-    W2 <<  0.4, -0.2,  0.5,
-          -0.6,  0.7, -0.1,
-           0.3,  0.2, -0.8,
-          -0.5,  0.4,  0.6;
+    W2 << 0.4, -0.2, 0.5, -0.6, 0.7, -0.1, 0.3, 0.2, -0.8, -0.5, 0.4, 0.6;
     RowVectord b2(3);
     b2 << -0.1, 0.2, 0.05;
 
     Matrixd y(2, 3);
-    y << 1.0, 0.0, 0.0,
-         0.0, 0.0, 1.0;
+    y << 1.0, 0.0, 0.0, 0.0, 0.0, 1.0;
 
     auto forward_loss = [&]() {
       const Matrixd Z1 = (X * W1).rowwise() + b1;
@@ -299,15 +288,13 @@ void test_validations_and_edge_cases() {
 
   GradCheckConfig bad_eps;
   bad_eps.eps = 0.0;
-  check_throws_invalid_arg(
-      [&]() { (void)check_gradient(X, X, fn, bad_eps); },
-      "eps <= 0 debe lanzar invalid_argument");
+  check_throws_invalid_arg([&]() { (void)check_gradient(X, X, fn, bad_eps); },
+                           "eps <= 0 debe lanzar invalid_argument");
 
   GradCheckConfig bad_tol;
   bad_tol.atol = -1e-6;
-  check_throws_invalid_arg(
-      [&]() { (void)check_gradient(X, X, fn, bad_tol); },
-      "atol < 0 debe lanzar invalid_argument");
+  check_throws_invalid_arg([&]() { (void)check_gradient(X, X, fn, bad_tol); },
+                           "atol < 0 debe lanzar invalid_argument");
 
   Matrixd nan_grad = 2.0 * X;
   nan_grad(0, 1) = std::numeric_limits<double>::quiet_NaN();
@@ -324,8 +311,7 @@ void test_validations_and_edge_cases() {
 
   // Seguridad frente a excepciones: param debe restaurarse si f() lanza
   Matrixd X_throw(2, 2);
-  X_throw << 1.25, -2.5,
-             3.75,  0.5;
+  X_throw << 1.25, -2.5, 3.75, 0.5;
   const Matrixd X_throw_orig = X_throw;
   bool threw = false;
   try {

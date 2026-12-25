@@ -1,8 +1,8 @@
-#include <mini_ml/mini_ml.hpp>
 #include <Eigen/Dense>
 #include <chrono>
 #include <iomanip>
 #include <iostream>
+#include <mini_ml/mini_ml.hpp>
 
 using mini_ml::Activation;
 using mini_ml::Loss;

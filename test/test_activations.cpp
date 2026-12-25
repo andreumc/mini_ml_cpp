@@ -52,12 +52,10 @@ template <typename Scalar> void test_forward_values(Scalar tol) {
 
   // LeakyReLU con alpha personalizado
   const Scalar alpha = static_cast<Scalar>(0.2);
-  const Mat lrelu =
-      activation_forward<Scalar>(Z, Activation::LeakyReLU, alpha);
+  const Mat lrelu = activation_forward<Scalar>(Z, Activation::LeakyReLU, alpha);
   for (Eigen::Index r = 0; r < Z.rows(); ++r) {
     for (Eigen::Index c = 0; c < Z.cols(); ++c) {
-      const Scalar exp_v =
-          (Z(r, c) > Scalar{0}) ? Z(r, c) : alpha * Z(r, c);
+      const Scalar exp_v = (Z(r, c) > Scalar{0}) ? Z(r, c) : alpha * Z(r, c);
       check(approx(lrelu(r, c), exp_v, tol), "LeakyReLU forward incorrecto");
     }
   }
@@ -85,8 +83,7 @@ template <typename Scalar> void test_forward_values(Scalar tol) {
   const Mat sm_shift = activation_forward<Scalar>(
       (Z.array() + static_cast<Scalar>(1000.0)).matrix(), Activation::Softmax);
   for (Eigen::Index r = 0; r < Z.rows(); ++r) {
-    check(approx(sm.row(r).sum(), Scalar{1}, tol),
-          "Softmax fila no suma 1");
+    check(approx(sm.row(r).sum(), Scalar{1}, tol), "Softmax fila no suma 1");
     for (Eigen::Index c = 0; c < Z.cols(); ++c) {
       check(approx(sm(r, c), sm_shift(r, c), tol),
             "Softmax no es invariante a shift grande");
@@ -117,20 +114,18 @@ template <typename Scalar> void test_extreme_stability(Scalar tol) {
 
 void test_backward_gradcheck_double() {
   Matrixd Z(2, 3);
-  Z << -1.3, 0.4, 1.7,
-        0.8, -0.5, 2.1;
+  Z << -1.3, 0.4, 1.7, 0.8, -0.5, 2.1;
 
   Matrixd dA(2, 3);
-  dA << 0.7, -1.2, 0.3,
-       -0.4,  0.9, 1.5;
+  dA << 0.7, -1.2, 0.3, -0.4, 0.9, 1.5;
 
   constexpr double h = 1e-6;
   constexpr double tol = 1e-7;
   constexpr double alpha = 0.15;
 
   const Activation acts[] = {
-      Activation::ReLU,    Activation::LeakyReLU, Activation::Sigmoid,
-      Activation::Tanh,    Activation::Softmax,   Activation::Linear,
+      Activation::ReLU, Activation::LeakyReLU, Activation::Sigmoid,
+      Activation::Tanh, Activation::Softmax,   Activation::Linear,
   };
 
   for (Activation act : acts) {
@@ -186,10 +181,7 @@ void test_views_empty_and_errors() {
 
 void test_sequential_with_new_activations() {
   Matrixd X(4, 2);
-  X << 0.0, 0.0,
-       0.0, 1.0,
-       1.0, 0.0,
-       1.0, 1.0;
+  X << 0.0, 0.0, 0.0, 1.0, 1.0, 0.0, 1.0, 1.0;
 
   Matrixd y(4, 1);
   y << 0.0, 1.0, 1.0, 0.0;

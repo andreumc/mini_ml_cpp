@@ -49,12 +49,12 @@ template <typename Scalar> void test_regression_losses(Scalar tol) {
   using Mat = MatrixT<Scalar>;
   Mat y_true(2, 2);
   y_true << static_cast<Scalar>(1.0), static_cast<Scalar>(-2.0),
-            static_cast<Scalar>(0.5), static_cast<Scalar>(3.0);
+      static_cast<Scalar>(0.5), static_cast<Scalar>(3.0);
 
   // diff = [0.5, -2.0; 0.0, 1.5]
   Mat y_pred(2, 2);
   y_pred << static_cast<Scalar>(1.5), static_cast<Scalar>(-4.0),
-            static_cast<Scalar>(0.5), static_cast<Scalar>(4.5);
+      static_cast<Scalar>(0.5), static_cast<Scalar>(4.5);
 
   Mat d_loss(2, 2);
 
@@ -88,10 +88,10 @@ template <typename Scalar> void test_regression_losses(Scalar tol) {
         "Huber grad zona lineal positiva incorrecto");
 
   // Huber con delta personalizado (delta = 0.5)
-  // |r|=0.5 -> 0.125; |r|=2.0 -> 0.5*(2-0.25)=0.875; |r|=0 -> 0; |r|=1.5 -> 0.625
-  // media = 1.625 / 4 = 0.40625
-  const Scalar huber_custom = loss_value<Scalar>(
-      y_true, y_pred, Loss::Huber, static_cast<Scalar>(0.5));
+  // |r|=0.5 -> 0.125; |r|=2.0 -> 0.5*(2-0.25)=0.875; |r|=0 -> 0; |r|=1.5 ->
+  // 0.625 media = 1.625 / 4 = 0.40625
+  const Scalar huber_custom =
+      loss_value<Scalar>(y_true, y_pred, Loss::Huber, static_cast<Scalar>(0.5));
   check(approx(huber_custom, static_cast<Scalar>(0.40625), tol),
         "Huber con delta personalizado incorrecto");
 }
@@ -102,10 +102,10 @@ template <typename Scalar> void test_classification_losses(Scalar tol) {
   // Equivalencia BCEWithLogits(z, y) == BCE(sigmoid(z), y)
   Mat logits_bin(3, 1);
   logits_bin << static_cast<Scalar>(-1.2), static_cast<Scalar>(0.3),
-                static_cast<Scalar>(2.1);
+      static_cast<Scalar>(2.1);
   Mat y_bin(3, 1);
   y_bin << static_cast<Scalar>(0.0), static_cast<Scalar>(1.0),
-           static_cast<Scalar>(1.0);
+      static_cast<Scalar>(1.0);
 
   const Mat probs_bin =
       activation_forward<Scalar>(logits_bin, Activation::Sigmoid);
@@ -119,12 +119,12 @@ template <typename Scalar> void test_classification_losses(Scalar tol) {
   // Equivalencia SoftmaxCrossEntropy(z, y) == -sum(y * log(softmax(z))) / N
   Mat logits_mc(2, 3);
   logits_mc << static_cast<Scalar>(1.2), static_cast<Scalar>(-0.4),
-               static_cast<Scalar>(0.7), static_cast<Scalar>(-2.0),
-               static_cast<Scalar>(0.5), static_cast<Scalar>(1.5);
+      static_cast<Scalar>(0.7), static_cast<Scalar>(-2.0),
+      static_cast<Scalar>(0.5), static_cast<Scalar>(1.5);
   Mat y_mc(2, 3);
   y_mc << static_cast<Scalar>(1.0), static_cast<Scalar>(0.0),
-          static_cast<Scalar>(0.0), static_cast<Scalar>(0.0),
-          static_cast<Scalar>(0.0), static_cast<Scalar>(1.0);
+      static_cast<Scalar>(0.0), static_cast<Scalar>(0.0),
+      static_cast<Scalar>(0.0), static_cast<Scalar>(1.0);
 
   const Mat probs_mc =
       activation_forward<Scalar>(logits_mc, Activation::Softmax);
@@ -139,8 +139,8 @@ template <typename Scalar> void test_classification_losses(Scalar tol) {
   Mat logits_shifted = logits_mc.array() + static_cast<Scalar>(1000.0);
   Mat grad_base(2, 3);
   Mat grad_shifted(2, 3);
-  const Scalar l1 = loss_and_grad<Scalar>(
-      y_mc, logits_mc, Loss::SoftmaxCrossEntropy, grad_base);
+  const Scalar l1 = loss_and_grad<Scalar>(y_mc, logits_mc,
+                                          Loss::SoftmaxCrossEntropy, grad_base);
   const Scalar l2 = loss_and_grad<Scalar>(
       y_mc, logits_shifted, Loss::SoftmaxCrossEntropy, grad_shifted);
   check(approx(l1, l2, tol),
@@ -155,10 +155,10 @@ template <typename Scalar> void test_extreme_stability(Scalar tol) {
   // BCEWithLogits con logits extremos (±1000)
   Mat z_ext(1, 4);
   z_ext << static_cast<Scalar>(-1000.0), static_cast<Scalar>(1000.0),
-           static_cast<Scalar>(-1000.0), static_cast<Scalar>(1000.0);
+      static_cast<Scalar>(-1000.0), static_cast<Scalar>(1000.0);
   Mat y_ext(1, 4);
   y_ext << static_cast<Scalar>(0.0), static_cast<Scalar>(1.0),
-           static_cast<Scalar>(1.0), static_cast<Scalar>(0.0);
+      static_cast<Scalar>(1.0), static_cast<Scalar>(0.0);
 
   Mat d_ext(1, 4);
   const Scalar l_bce =
@@ -174,12 +174,12 @@ template <typename Scalar> void test_extreme_stability(Scalar tol) {
   // SoftmaxCrossEntropy con logits extremos (±1000)
   Mat z_mc(2, 3);
   z_mc << static_cast<Scalar>(1000.0), static_cast<Scalar>(-1000.0),
-          static_cast<Scalar>(0.0), static_cast<Scalar>(-1000.0),
-          static_cast<Scalar>(1000.0), static_cast<Scalar>(-500.0);
+      static_cast<Scalar>(0.0), static_cast<Scalar>(-1000.0),
+      static_cast<Scalar>(1000.0), static_cast<Scalar>(-500.0);
   Mat y_mc(2, 3);
   y_mc << static_cast<Scalar>(1.0), static_cast<Scalar>(0.0),
-          static_cast<Scalar>(0.0), static_cast<Scalar>(0.0),
-          static_cast<Scalar>(1.0), static_cast<Scalar>(0.0);
+      static_cast<Scalar>(0.0), static_cast<Scalar>(0.0),
+      static_cast<Scalar>(1.0), static_cast<Scalar>(0.0);
 
   Mat d_mc(2, 3);
   const Scalar l_ce =
@@ -198,12 +198,10 @@ void test_gradcheck_double() {
   // Caso general para MSE, MAE, Huber, BCEWithLogits y SoftmaxCrossEntropy
   // (evitando diff == 0 para que MAE sea diferenciable en todos los puntos)
   Matrixd y_true(2, 3);
-  y_true << 0.7, 0.2, 0.1,
-            0.1, 0.3, 0.6;
+  y_true << 0.7, 0.2, 0.1, 0.1, 0.3, 0.6;
 
   Matrixd y_pred(2, 3);
-  y_pred << 1.8, -0.4, 0.35,
-           -0.9,  0.5, 1.9;
+  y_pred << 1.8, -0.4, 0.35, -0.9, 0.5, 1.9;
 
   const Loss general_losses[] = {
       Loss::MSE,
@@ -239,11 +237,9 @@ void test_gradcheck_double() {
 
   // BinaryCrossEntropy requiere probabilidades estrictamente en (0, 1)
   Matrixd p_pred(2, 2);
-  p_pred << 0.2, 0.85,
-            0.65, 0.3;
+  p_pred << 0.2, 0.85, 0.65, 0.3;
   Matrixd y_bin(2, 2);
-  y_bin << 0.0, 1.0,
-           1.0, 0.0;
+  y_bin << 0.0, 1.0, 1.0, 0.0;
 
   Matrixd grad_bce(2, 2);
   (void)loss_and_grad<double>(y_bin, p_pred, Loss::BinaryCrossEntropy,
@@ -326,10 +322,7 @@ void test_validations() {
 void test_sequential_with_fused_losses() {
   // 1) XOR con BCEWithLogits + capa de salida Linear
   Matrixd X_xor(4, 2);
-  X_xor << 0.0, 0.0,
-           0.0, 1.0,
-           1.0, 0.0,
-           1.0, 1.0;
+  X_xor << 0.0, 0.0, 0.0, 1.0, 1.0, 0.0, 1.0, 1.0;
   Matrixd y_xor(4, 1);
   y_xor << 0.0, 1.0, 1.0, 0.0;
 
@@ -356,20 +349,11 @@ void test_sequential_with_fused_losses() {
 
   // 2) Clasificación multiclase (3 clusters separables) con SoftmaxCrossEntropy
   Matrixd X_mc(6, 2);
-  X_mc << -2.0, -2.0,
-          -1.8, -2.2,
-           2.0, -2.0,
-           2.2, -1.7,
-           0.0,  2.2,
-          -0.2,  2.0;
+  X_mc << -2.0, -2.0, -1.8, -2.2, 2.0, -2.0, 2.2, -1.7, 0.0, 2.2, -0.2, 2.0;
 
   Matrixd y_mc(6, 3);
-  y_mc << 1.0, 0.0, 0.0,
-          1.0, 0.0, 0.0,
-          0.0, 1.0, 0.0,
-          0.0, 1.0, 0.0,
-          0.0, 0.0, 1.0,
-          0.0, 0.0, 1.0;
+  y_mc << 1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0,
+      1.0, 0.0, 0.0, 1.0;
 
   SequentialModeld mc_model;
   mc_model.add_layer(2, 3, Activation::Linear);

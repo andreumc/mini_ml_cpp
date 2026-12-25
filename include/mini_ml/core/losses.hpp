@@ -177,10 +177,9 @@ Scalar loss_and_grad(const Eigen::Ref<const MatrixT<Scalar>> &y_true,
     const Array2D log1p_exp =
         exp_neg_abs.unaryExpr([](Scalar v) { return std::log1p(v); });
     const Scalar loss = (z.max(Scalar{0}) - z * y + log1p_exp).sum() / total;
-    const Array2D sig =
-        (z >= Scalar{0})
-            .select(Scalar{1} / (Scalar{1} + exp_neg_abs),
-                    exp_neg_abs / (Scalar{1} + exp_neg_abs));
+    const Array2D sig = (z >= Scalar{0})
+                            .select(Scalar{1} / (Scalar{1} + exp_neg_abs),
+                                    exp_neg_abs / (Scalar{1} + exp_neg_abs));
     d_loss = ((sig - y) / total).matrix();
     return loss;
   }

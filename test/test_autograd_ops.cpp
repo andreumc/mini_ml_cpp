@@ -1,7 +1,6 @@
 #include <cmath>
 #include <iostream>
 #include <stdexcept>
-#include <string>
 
 #include <mini_ml/autograd/autograd.hpp>
 #include <mini_ml/core/gradcheck.hpp>
@@ -236,9 +235,10 @@ void test_float_vjp_detach_and_errors() {
         "detach() debe devolver hoja sin requires_grad");
   Tensord z = sum(x * detached); // d/dx (x * const(2)) = 2, no 4
   z.backward();
-  check((x.const_grad() - Matrixd::Constant(2, 2, 2.0)).cwiseAbs().maxCoeff() <
-            1e-12,
-        "detach() debe impedir que el gradiente fluya por la rama desconectada");
+  check(
+      (x.const_grad() - Matrixd::Constant(2, 2, 2.0)).cwiseAbs().maxCoeff() <
+          1e-12,
+      "detach() debe impedir que el gradiente fluya por la rama desconectada");
 
   // Operaciones sin requires_grad no construyen grafo
   Tensord c1 = Tensord::ones(2, 2, false);

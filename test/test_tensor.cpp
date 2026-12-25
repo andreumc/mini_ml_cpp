@@ -61,8 +61,7 @@ template <typename Scalar> void test_factories_and_handle_semantics() {
   big << static_cast<Scalar>(1), static_cast<Scalar>(2), static_cast<Scalar>(3),
       static_cast<Scalar>(4), static_cast<Scalar>(5), static_cast<Scalar>(6),
       static_cast<Scalar>(7), static_cast<Scalar>(8), static_cast<Scalar>(9),
-      static_cast<Scalar>(10), static_cast<Scalar>(11),
-      static_cast<Scalar>(12);
+      static_cast<Scalar>(10), static_cast<Scalar>(11), static_cast<Scalar>(12);
   Ten sub = Ten::from_ref(big.topRows(2), true);
   check(sub.rows() == 2 && sub.cols() == 3, "from_ref: forma incorrecta");
   check(sub(1, 2) == static_cast<Scalar>(6), "from_ref: contenido incorrecto");
@@ -91,9 +90,9 @@ template <typename Scalar> void test_factories_and_handle_semantics() {
 template <typename Scalar> void test_external_zero_copy_view() {
   using Ten = TensorT<Scalar>;
 
-  std::vector<Scalar> buffer = {
-      static_cast<Scalar>(1), static_cast<Scalar>(2), static_cast<Scalar>(3),
-      static_cast<Scalar>(4), static_cast<Scalar>(5), static_cast<Scalar>(6)};
+  std::vector<Scalar> buffer = {static_cast<Scalar>(1), static_cast<Scalar>(2),
+                                static_cast<Scalar>(3), static_cast<Scalar>(4),
+                                static_cast<Scalar>(5), static_cast<Scalar>(6)};
 
   Ten v = Ten::from_external(buffer.data(), 2, 3);
   check(v.is_view(), "from_external debe marcar is_view() == true");
@@ -121,8 +120,7 @@ template <typename Scalar> void test_external_zero_copy_view() {
 
 void test_gradients_and_gradcheck_interop() {
   Matrixd m(2, 2);
-  m << 1.5, -2.0,
-       0.5,  3.0;
+  m << 1.5, -2.0, 0.5, 3.0;
 
   Tensord t = Tensord::from_matrix(m, true);
   check(!t.has_grad(), "Gradiente no debe reservarse hasta que se necesite");
@@ -143,8 +141,9 @@ void test_gradients_and_gradcheck_interop() {
 
   // Interoperabilidad directa con check_gradient(t.matrix(), t.const_grad(), f)
   t.accumulate_grad(2.0 * t.const_matrix());
-  const auto res = check_gradient(t.matrix(), t.const_grad(),
-                                  [&]() { return t.const_view().squaredNorm(); });
+  const auto res = check_gradient(t.matrix(), t.const_grad(), [&]() {
+    return t.const_view().squaredNorm();
+  });
   check(res.passed, "Tensor debe interoperar directamente con check_gradient");
 }
 

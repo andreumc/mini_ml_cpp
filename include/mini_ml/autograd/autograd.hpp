@@ -24,7 +24,8 @@ void ensure_same_device_cpu(const TensorT<Scalar> &a, const TensorT<Scalar> &b,
                             const char *op_name) {
   if (a.device() != b.device()) {
     throw std::invalid_argument(
-        std::string(op_name) + ": los tensores están en dispositivos distintos (" +
+        std::string(op_name) +
+        ": los tensores están en dispositivos distintos (" +
         device_name(a.device()) + " vs " + device_name(b.device()) + ").");
   }
   ensure_cpu_op(a, op_name);
@@ -132,25 +133,24 @@ TensorT<Scalar> mul(const TensorT<Scalar> &a, const TensorT<Scalar> &b) {
 
   TensorT<Scalar> out = TensorT<Scalar>::from_matrix(std::move(res), false);
   if (a.requires_grad() || b.requires_grad()) {
-    out.set_autograd("Mul", {a.impl(), b.impl()},
-                     [lhs = a, rhs = b](const Mat &grad_out) mutable {
-                       if (lhs.requires_grad()) {
-                         Mat ga(lhs.rows(), lhs.cols());
-                         if (!lhs.empty()) {
-                           ga = (grad_out.array() * rhs.const_view().array())
-                                    .matrix();
-                         }
-                         lhs.accumulate_grad(ga);
-                       }
-                       if (rhs.requires_grad()) {
-                         Mat gb(rhs.rows(), rhs.cols());
-                         if (!rhs.empty()) {
-                           gb = (grad_out.array() * lhs.const_view().array())
-                                    .matrix();
-                         }
-                         rhs.accumulate_grad(gb);
-                       }
-                     });
+    out.set_autograd(
+        "Mul", {a.impl(), b.impl()},
+        [lhs = a, rhs = b](const Mat &grad_out) mutable {
+          if (lhs.requires_grad()) {
+            Mat ga(lhs.rows(), lhs.cols());
+            if (!lhs.empty()) {
+              ga = (grad_out.array() * rhs.const_view().array()).matrix();
+            }
+            lhs.accumulate_grad(ga);
+          }
+          if (rhs.requires_grad()) {
+            Mat gb(rhs.rows(), rhs.cols());
+            if (!rhs.empty()) {
+              gb = (grad_out.array() * lhs.const_view().array()).matrix();
+            }
+            rhs.accumulate_grad(gb);
+          }
+        });
   }
   return out;
 }
@@ -230,8 +230,7 @@ TensorT<Scalar> matmul(const TensorT<Scalar> &a, const TensorT<Scalar> &b) {
   return out;
 }
 
-template <typename Scalar>
-TensorT<Scalar> transpose(const TensorT<Scalar> &a) {
+template <typename Scalar> TensorT<Scalar> transpose(const TensorT<Scalar> &a) {
   detail::ensure_cpu_op(a, "autograd::transpose");
 
   using Mat = MatrixT<Scalar>;

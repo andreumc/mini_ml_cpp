@@ -4,7 +4,6 @@
 #include <numeric>
 #include <random>
 #include <stdexcept>
-#include <utility>
 #include <vector>
 
 #include <mini_ml/nn/sequential.hpp>
@@ -42,10 +41,9 @@ void SequentialModelT<Scalar>::init_parameters(uint32_t seed) {
     const bool use_he = (specs_[l].activation == Activation::ReLU ||
                          specs_[l].activation == Activation::LeakyReLU);
     const Scalar scale =
-        use_he
-            ? std::sqrt(static_cast<Scalar>(6) / static_cast<Scalar>(in_d))
-            : std::sqrt(static_cast<Scalar>(6) /
-                        static_cast<Scalar>(in_d + out_d));
+        use_he ? std::sqrt(static_cast<Scalar>(6) / static_cast<Scalar>(in_d))
+               : std::sqrt(static_cast<Scalar>(6) /
+                           static_cast<Scalar>(in_d + out_d));
 
     std::uniform_real_distribution<Scalar> dist(-scale, scale);
     weights_[l] = MatrixType::NullaryExpr(static_cast<Eigen::Index>(in_d),
@@ -102,8 +100,7 @@ Scalar SequentialModelT<Scalar>::compute_loss_and_grad(
     const Eigen::Ref<const MatrixType> &y_true,
     const Eigen::Ref<const MatrixType> &y_pred, Loss loss_type,
     Eigen::Ref<MatrixType> d_loss, Scalar huber_delta) const {
-  return loss_and_grad<Scalar>(y_true, y_pred, loss_type, d_loss,
-                               huber_delta);
+  return loss_and_grad<Scalar>(y_true, y_pred, loss_type, d_loss, huber_delta);
 }
 
 template <typename Scalar>
@@ -201,8 +198,7 @@ void SequentialModelT<Scalar>::fit(const MatrixType &X, const MatrixType &y,
         "salida.");
   }
   if (config.loss == Loss::Huber &&
-      (!std::isfinite(config.huber_delta) ||
-       config.huber_delta <= Scalar{0})) {
+      (!std::isfinite(config.huber_delta) || config.huber_delta <= Scalar{0})) {
     throw std::invalid_argument("huber_delta debe ser finito y > 0.");
   }
 

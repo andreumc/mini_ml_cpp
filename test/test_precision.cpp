@@ -41,10 +41,7 @@ void test_linear_precision_float_vs_double() {
   // Base ortogonal centrada: MSE(w, b) = (w1-2)^2 + (w2+3)^2 + (b-1)^2
   // Con SGD (lr=0.1) el error decrece como 0.8^k -> en 250 épocas ~1e-24
   Matrixf Xf(4, 2);
-  Xf << -1.0f, -1.0f,
-        -1.0f,  1.0f,
-         1.0f, -1.0f,
-         1.0f,  1.0f;
+  Xf << -1.0f, -1.0f, -1.0f, 1.0f, 1.0f, -1.0f, 1.0f, 1.0f;
 
   Matrixf yf(4, 1);
   for (Eigen::Index i = 0; i < 4; ++i) {
@@ -95,10 +92,7 @@ void test_linear_precision_float_vs_double() {
 
 void test_double_xor_and_reproducibility() {
   Matrixd X(4, 2);
-  X << 0.0, 0.0,
-       0.0, 1.0,
-       1.0, 0.0,
-       1.0, 1.0;
+  X << 0.0, 0.0, 0.0, 1.0, 1.0, 0.0, 1.0, 1.0;
 
   Matrixd y(4, 1);
   y << 0.0, 1.0, 1.0, 0.0;

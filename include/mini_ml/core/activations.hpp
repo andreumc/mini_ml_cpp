@@ -83,9 +83,8 @@ void activation_backward(const Eigen::Ref<const MatrixT<Scalar>> &Z,
   static_assert(is_supported_scalar_v<Scalar>,
                 "mini_ml solo soporta float y double.");
 
-  if (Z.rows() != A.rows() || Z.cols() != A.cols() ||
-      Z.rows() != dA.rows() || Z.cols() != dA.cols() ||
-      Z.rows() != dZ.rows() || Z.cols() != dZ.cols()) {
+  if (Z.rows() != A.rows() || Z.cols() != A.cols() || Z.rows() != dA.rows() ||
+      Z.cols() != dA.cols() || Z.rows() != dZ.rows() || Z.cols() != dZ.cols()) {
     throw std::invalid_argument(
         "activation_backward: dimensiones incompatibles.");
   }
