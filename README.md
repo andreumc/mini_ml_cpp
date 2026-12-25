@@ -7,10 +7,13 @@ CUDA opcional). Evolución en C++ del proyecto de bajo nivel
 [`mini_ml_c`](https://github.com/zAndreu/mini_ml_c), reservando los modelos
 clásicos de aprendizaje automático para la rama en C (proximamente).
 
-## Características (v1.1.0)
+## Características
 
 - Arquitectura modular bajo `include/mini_ml/` con targets CMake por capas
-  (`mini_ml::core`, `mini_ml::nn`, `mini_ml::mini_ml`).
+  (`mini_ml::core`, `mini_ml::autograd`, `mini_ml::nn`, `mini_ml::mini_ml`).
+- Motor de _autograd_ dinámico (`TensorT<Scalar>` con abstracción `Device`,
+  operadores diferenciables, activaciones y pérdidas fusionadas, `NoGradGuard`
+  RAII y exportación de grafos a Graphviz `.dot`).
 - Precisión parametrizada con plantillas `float` (`Matrixf`, `SequentialModelf`)
   y `double` (`Matrixd`, `SequentialModeld`) en el mismo binario sobre matrices
   `RowMajor` de Eigen con instanciación explícita.
@@ -30,7 +33,7 @@ clásicos de aprendizaje automático para la rama en C (proximamente).
 - Verificación numérica de gradientes en `double` por diferencias finitas
   centradas (`gradcheck.hpp`).
 - Compilación con CMake Presets (`debug`, `sanitize`, `release`, `bench`),
-  Ninja, soporte OpenMP opcional, suite de 5 tests en CTest e integración
+  Ninja, soporte OpenMP opcional, suite de 8 tests en CTest e integración
   continua con GitHub Actions (`release` y `sanitize`).
 
 ## Estructura del proyecto
@@ -42,8 +45,15 @@ clásicos de aprendizaje automático para la rama en C (proximamente).
 │       └── ci.yml                  # CI con presets release y sanitize
 ├── bench/
 │   └── bench_basic.cpp             # Benchmark de GEMM (8192x8192) y MLP denso
+├── examples/
+│   └── autograd_dot.cpp            # Ejemplo de exportación del grafo a Graphviz (.dot)
 ├── include/
 │   └── mini_ml/
+│       ├── autograd/
+│       │   ├── autograd.hpp        # Operadores diferenciables, activaciones y pérdidas fusionadas
+│       │   ├── dot_export.hpp      # Exportación del grafo computacional a Graphviz (.dot)
+│       │   ├── no_grad.hpp         # NoGradGuard / GradModeGuard RAII (thread_local)
+│       │   └── tensor.hpp          # TensorT<Scalar> con vistas Eigen, Device y backward()
 │       ├── core/
 │       │   ├── activations.hpp     # Activaciones vectorizadas y derivadas
 │       │   ├── gradcheck.hpp       # Verificación numérica de gradientes (double)
@@ -58,10 +68,13 @@ clásicos de aprendizaje automático para la rama en C (proximamente).
 │   └── main.cpp                    # Ejemplo mínimo ejecutable (XOR)
 ├── test/
 │   ├── test_activations.cpp        # Tests de activaciones y estabilidad numérica
+│   ├── test_autograd_graph.cpp     # Tests de nodos fusionados, NoGradGuard y export .dot
+│   ├── test_autograd_ops.cpp       # Tests de operadores básicos y grafo dinámico
 │   ├── test_gradcheck.cpp          # Tests de gradcheck y cadena MLP de 2 capas
 │   ├── test_losses.cpp             # Tests de pérdidas y variantes fusionadas
 │   ├── test_precision.cpp          # Tests de precisión float/double y reproducibilidad
-│   └── test_smoke.cpp              # Tests automáticos (mini-batch, XOR, validaciones)
+│   ├── test_smoke.cpp              # Tests automáticos (mini-batch, XOR, validaciones)
+│   └── test_tensor.cpp             # Tests de Tensor, vistas externas y gradientes
 ├── .gitignore
 ├── CMakeLists.txt
 ├── CMakePresets.json
@@ -75,6 +88,7 @@ clásicos de aprendizaje automático para la rama en C (proximamente).
 - CMake >= 3.20 y Ninja (para los presets de `CMakePresets.json`).
 - Eigen >= 3.3 (`libeigen3-dev` en Ubuntu/Debian).
 - OpenMP (opcional; se desactiva automáticamente en el perfil `sanitize`).
+- Graphviz (`dot`, opcional; para renderizar los grafos de _autograd_ exportados en formato `.dot`).
 
 ## Compilación y pruebas
 
@@ -122,6 +136,33 @@ cfg.seed = 42;
 model.fit(X, y, cfg);
 mini_ml::Matrix preds = model.predict(X);
 ```
+
+## Visualización del grafo de autograd (Graphviz)
+
+Cualquier tensor resultante de operaciones diferenciables puede exportarse a
+formato `.dot` con `mini_ml::export_dot(root, nombre)` o guardarse en disco con
+`mini_ml::write_dot_file(root, ruta, nombre)`. Los parámetros entrenables
+(`requires_grad=true`) se muestran en azul, las constantes con borde discontinuo
+y las operaciones como elipses.
+
+El repositorio incluye el ejemplo `example_autograd_dot` (compilado con
+`-DML_BUILD_EXAMPLES=ON`, activado por defecto):
+
+```sh
+# Generar y renderizar directamente en SVG (sin archivos temporales en el repo)
+./build/release/example_autograd_dot | dot -Tsvg -o /tmp/mlp_autograd.svg
+
+# O guardar el archivo .dot en disco y renderizarlo después
+./build/release/example_autograd_dot /tmp/mlp_autograd.dot
+dot -Tpng /tmp/mlp_autograd.dot -o /tmp/mlp_autograd.png
+
+# También incluye un grafo en diamante con nodos compartidos
+./build/release/example_autograd_dot --diamond | dot -Tsvg -o /tmp/diamond.svg
+```
+
+Si no tienes Graphviz instalado (`sudo apt install graphviz` en Ubuntu/Debian),
+puedes ejecutar `./build/release/example_autograd_dot` sin argumentos y pegar la
+salida DOT en cualquier visor online de Graphviz.
 
 ## Hoja de ruta
 

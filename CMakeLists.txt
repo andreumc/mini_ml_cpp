@@ -8,6 +8,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 option(ML_OPENMP "Habilitar paralelismo con OpenMP" ON)
 option(ML_BUILD_TESTS "Compilar tests unitarios con CTest" ON)
+option(ML_BUILD_EXAMPLES "Compilar ejemplos" ON)
 option(ML_BUILD_BENCHMARKS "Compilar benchmarks" OFF)
 
 # Perfiles (Debug, Sanitize, Release, Bench)
@@ -107,6 +108,17 @@ if(ML_BUILD_TESTS)
   target_link_libraries(test_autograd_ops PRIVATE mini_ml::mini_ml)
   target_compile_options(test_autograd_ops PRIVATE ${ML_WARNINGS})
   add_test(NAME test_autograd_ops COMMAND test_autograd_ops)
+
+  add_executable(test_autograd_graph test/test_autograd_graph.cpp)
+  target_link_libraries(test_autograd_graph PRIVATE mini_ml::mini_ml)
+  target_compile_options(test_autograd_graph PRIVATE ${ML_WARNINGS})
+  add_test(NAME test_autograd_graph COMMAND test_autograd_graph)
+endif()
+
+if(ML_BUILD_EXAMPLES)
+  add_executable(example_autograd_dot examples/autograd_dot.cpp)
+  target_link_libraries(example_autograd_dot PRIVATE mini_ml::mini_ml)
+  target_compile_options(example_autograd_dot PRIVATE ${ML_WARNINGS})
 endif()
 
 if(ML_BUILD_BENCHMARKS)
