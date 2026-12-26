@@ -3,22 +3,22 @@
 #include <limits>
 #include <stdexcept>
 
-#include <mini_ml/core/activations.hpp>
-#include <mini_ml/core/gradcheck.hpp>
-#include <mini_ml/core/losses.hpp>
+#include <myelin/core/activations.hpp>
+#include <myelin/core/gradcheck.hpp>
+#include <myelin/core/losses.hpp>
 
-using mini_ml::Activation;
-using mini_ml::activation_backward;
-using mini_ml::activation_forward;
-using mini_ml::check_gradient;
-using mini_ml::GradCheckConfig;
-using mini_ml::GradCheckResult;
-using mini_ml::Loss;
-using mini_ml::loss_and_grad;
-using mini_ml::loss_value;
-using mini_ml::Matrixd;
-using mini_ml::RowVectord;
-using mini_ml::Vectord;
+using myelin::Activation;
+using myelin::activation_backward;
+using myelin::activation_forward;
+using myelin::check_gradient;
+using myelin::GradCheckConfig;
+using myelin::GradCheckResult;
+using myelin::Loss;
+using myelin::loss_and_grad;
+using myelin::loss_value;
+using myelin::Matrixd;
+using myelin::RowVectord;
+using myelin::Vectord;
 
 namespace {
 

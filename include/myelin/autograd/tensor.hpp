@@ -9,9 +9,9 @@
 #include <utility>
 #include <vector>
 
-#include <mini_ml/core/types.hpp>
+#include <myelin/core/types.hpp>
 
-namespace mini_ml {
+namespace myelin {
 
 enum class Device { CPU, CUDA };
 
@@ -27,7 +27,7 @@ inline const char *device_name(Device dev) {
 
 template <typename Scalar> class TensorT {
   static_assert(is_supported_scalar_v<Scalar>,
-                "mini_ml solo soporta float y double.");
+                "myelin solo soporta float y double.");
 
 public:
   using MatrixType = MatrixT<Scalar>;
@@ -318,7 +318,7 @@ public:
     if (target_device == Device::CUDA) {
       throw std::runtime_error(
           "Tensor::to(CUDA): soporte CUDA no habilitado en esta compilación "
-          "(-DML_ENABLE_CUDA=ON).");
+          "(-DMYELIN_ENABLE_CUDA=ON).");
     }
     throw std::runtime_error("Tensor::to: dispositivo no soportado.");
   }
@@ -360,4 +360,4 @@ using Tensorf = TensorT<float>;
 using Tensord = TensorT<double>;
 using Tensor = Tensorf;
 
-} // namespace mini_ml
+} // namespace myelin

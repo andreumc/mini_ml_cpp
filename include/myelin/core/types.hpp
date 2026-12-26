@@ -3,7 +3,7 @@
 #include <Eigen/Dense>
 #include <type_traits>
 
-namespace mini_ml {
+namespace myelin {
 
 template <typename Scalar>
 inline constexpr bool is_supported_scalar_v =
@@ -46,4 +46,4 @@ using Vectorf = VectorT<float>;
 using Vectord = VectorT<double>;
 using Vector = Vectorf;
 
-} // namespace mini_ml
+} // namespace myelin

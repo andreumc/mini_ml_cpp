@@ -5,25 +5,25 @@
 #include <stdexcept>
 #include <vector>
 
-#include <mini_ml/mini_ml.hpp>
+#include <myelin/myelin.hpp>
 
-using mini_ml::add_row_bias;
-using mini_ml::bce_with_logits_loss;
-using mini_ml::matmul;
-using mini_ml::Matrixd;
-using mini_ml::Matrixf;
-using mini_ml::Tensord;
-using mini_ml::Tensorf;
-using mini_ml::optim::AdamConfigd;
-using mini_ml::optim::Adamd;
-using mini_ml::optim::AdamWd;
-using mini_ml::optim::AdamWf;
-using mini_ml::optim::clip_grad_norm;
-using mini_ml::optim::clip_grad_value;
-using mini_ml::optim::RMSpropConfigd;
-using mini_ml::optim::RMSpropd;
-using mini_ml::optim::SGDConfigd;
-using mini_ml::optim::SGDd;
+using myelin::add_row_bias;
+using myelin::bce_with_logits_loss;
+using myelin::matmul;
+using myelin::Matrixd;
+using myelin::Matrixf;
+using myelin::Tensord;
+using myelin::Tensorf;
+using myelin::optim::AdamConfigd;
+using myelin::optim::Adamd;
+using myelin::optim::AdamWd;
+using myelin::optim::AdamWf;
+using myelin::optim::clip_grad_norm;
+using myelin::optim::clip_grad_value;
+using myelin::optim::RMSpropConfigd;
+using myelin::optim::RMSpropd;
+using myelin::optim::SGDConfigd;
+using myelin::optim::SGDd;
 
 namespace {
 
@@ -318,7 +318,7 @@ void test_frozen_and_autograd_xor_convergence() {
   float final_loss = 0.0f;
   for (int epoch = 0; epoch < 400; ++epoch) {
     opt.zero_grad();
-    Tensorf h = mini_ml::tanh(add_row_bias(matmul(X, W1), b1));
+    Tensorf h = myelin::tanh(add_row_bias(matmul(X, W1), b1));
     Tensorf logits = add_row_bias(matmul(h, W2), b2);
     Tensorf loss = bce_with_logits_loss(Y, logits);
     final_loss = loss.item();
@@ -330,9 +330,9 @@ void test_frozen_and_autograd_xor_convergence() {
   check(std::isfinite(final_loss) && final_loss < 0.05f,
         "XOR con autograd + AdamW + clipping debe converger (loss < 0.05)");
 
-  mini_ml::NoGradGuard ng;
+  myelin::NoGradGuard ng;
   Tensorf preds =
-      add_row_bias(matmul(mini_ml::tanh(add_row_bias(matmul(X, W1), b1)), W2),
+      add_row_bias(matmul(myelin::tanh(add_row_bias(matmul(X, W1), b1)), W2),
                    b2);
   for (Eigen::Index i = 0; i < 4; ++i) {
     check((preds(i, 0) > 0.0f) == (mY(i, 0) > 0.5f),

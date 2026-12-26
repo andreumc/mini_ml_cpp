@@ -2,14 +2,14 @@
 #include <iostream>
 #include <stdexcept>
 
-#include <mini_ml/mini_ml.hpp>
+#include <myelin/myelin.hpp>
 
-using mini_ml::Activation;
-using mini_ml::Loss;
-using mini_ml::Matrix;
-using mini_ml::Optimizer;
-using mini_ml::SequentialModel;
-using mini_ml::TrainingConfig;
+using myelin::Activation;
+using myelin::Loss;
+using myelin::Matrix;
+using myelin::Optimizer;
+using myelin::SequentialModel;
+using myelin::TrainingConfig;
 
 namespace {
 

@@ -2,9 +2,9 @@
 
 #include <stdexcept>
 
-#include <mini_ml/core/types.hpp>
+#include <myelin/core/types.hpp>
 
-namespace mini_ml {
+namespace myelin {
 
 enum class Activation { ReLU, LeakyReLU, Sigmoid, Tanh, Softmax, Linear };
 
@@ -16,7 +16,7 @@ void activation_forward(const Eigen::Ref<const MatrixT<Scalar>> &Z,
                         Activation act, Eigen::Ref<MatrixT<Scalar>> out,
                         Scalar leaky_alpha = kDefaultLeakyAlpha<Scalar>) {
   static_assert(is_supported_scalar_v<Scalar>,
-                "mini_ml solo soporta float y double.");
+                "myelin solo soporta float y double.");
 
   if (Z.rows() != out.rows() || Z.cols() != out.cols()) {
     throw std::invalid_argument(
@@ -81,7 +81,7 @@ void activation_backward(const Eigen::Ref<const MatrixT<Scalar>> &Z,
                          Activation act, Eigen::Ref<MatrixT<Scalar>> dZ,
                          Scalar leaky_alpha = kDefaultLeakyAlpha<Scalar>) {
   static_assert(is_supported_scalar_v<Scalar>,
-                "mini_ml solo soporta float y double.");
+                "myelin solo soporta float y double.");
 
   if (Z.rows() != A.rows() || Z.cols() != A.cols() || Z.rows() != dA.rows() ||
       Z.cols() != dA.cols() || Z.rows() != dZ.rows() || Z.cols() != dZ.cols()) {
@@ -132,4 +132,4 @@ activation_backward(const Eigen::Ref<const MatrixT<Scalar>> &Z,
   return dZ;
 }
 
-} // namespace mini_ml
+} // namespace myelin

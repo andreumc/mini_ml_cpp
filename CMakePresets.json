@@ -27,7 +27,7 @@
       "inherits": "base",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Bench",
-        "ML_BUILD_BENCHMARKS": "ON"
+        "MYELIN_BUILD_BENCHMARKS": "ON"
       }
     }
   ],

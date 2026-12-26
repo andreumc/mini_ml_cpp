@@ -5,12 +5,12 @@
 #include <string>
 #include <utility>
 
-#include <mini_ml/autograd/no_grad.hpp>
-#include <mini_ml/autograd/tensor.hpp>
-#include <mini_ml/core/activations.hpp>
-#include <mini_ml/core/losses.hpp>
+#include <myelin/autograd/no_grad.hpp>
+#include <myelin/autograd/tensor.hpp>
+#include <myelin/core/activations.hpp>
+#include <myelin/core/losses.hpp>
 
-namespace mini_ml {
+namespace myelin {
 
 namespace detail {
 
@@ -584,4 +584,4 @@ TensorT<Scalar> softmax_cross_entropy_loss(const TensorT<Scalar> &y_true,
   return compute_loss<Scalar>(y_true, y_pred, Loss::SoftmaxCrossEntropy);
 }
 
-} // namespace mini_ml
+} // namespace myelin

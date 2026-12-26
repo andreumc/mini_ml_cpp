@@ -6,9 +6,9 @@
 #include <stdexcept>
 #include <vector>
 
-#include <mini_ml/nn/sequential.hpp>
+#include <myelin/nn/sequential.hpp>
 
-namespace mini_ml {
+namespace myelin {
 
 template <typename Scalar>
 void SequentialModelT<Scalar>::add_layer(uint32_t in_dim, uint32_t out_dim,
@@ -295,4 +295,4 @@ MatrixT<Scalar> SequentialModelT<Scalar>::predict(const MatrixType &X) const {
 template class SequentialModelT<float>;
 template class SequentialModelT<double>;
 
-} // namespace mini_ml
+} // namespace myelin

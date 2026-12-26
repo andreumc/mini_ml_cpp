@@ -10,9 +10,9 @@
 #include <utility>
 #include <vector>
 
-#include <mini_ml/autograd/tensor.hpp>
+#include <myelin/autograd/tensor.hpp>
 
-namespace mini_ml {
+namespace myelin {
 
 namespace detail {
 
@@ -143,4 +143,4 @@ void write_dot_file(const TensorT<Scalar> &root, const std::string &filepath,
   }
 }
 
-} // namespace mini_ml
+} // namespace myelin

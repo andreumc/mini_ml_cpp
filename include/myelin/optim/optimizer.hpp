@@ -8,9 +8,9 @@
 #include <utility>
 #include <vector>
 
-#include <mini_ml/autograd/tensor.hpp>
+#include <myelin/autograd/tensor.hpp>
 
-namespace mini_ml::optim {
+namespace myelin::optim {
 
 namespace detail {
 
@@ -50,7 +50,7 @@ void validate_unit_closed(Scalar value, const char *name) {
 
 template <typename Scalar> class OptimizerT {
   static_assert(is_supported_scalar_v<Scalar>,
-                "mini_ml::optim solo soporta float y double.");
+                "myelin::optim solo soporta float y double.");
 
 public:
   using TensorType = TensorT<Scalar>;
@@ -118,7 +118,7 @@ template <typename Scalar>
 Scalar clip_grad_norm(std::vector<TensorT<Scalar>> &params, Scalar max_norm,
                       Scalar eps = static_cast<Scalar>(1e-6)) {
   static_assert(is_supported_scalar_v<Scalar>,
-                "mini_ml::optim solo soporta float y double.");
+                "myelin::optim solo soporta float y double.");
 
   detail::validate_non_negative(max_norm, "clip_grad_norm: max_norm");
   detail::validate_positive(eps, "clip_grad_norm: eps");
@@ -160,7 +160,7 @@ Scalar clip_grad_norm(OptimizerT<Scalar> &optimizer, Scalar max_norm,
 template <typename Scalar>
 void clip_grad_value(std::vector<TensorT<Scalar>> &params, Scalar clip_value) {
   static_assert(is_supported_scalar_v<Scalar>,
-                "mini_ml::optim solo soporta float y double.");
+                "myelin::optim solo soporta float y double.");
 
   detail::validate_non_negative(clip_value, "clip_grad_value: clip_value");
 
@@ -184,4 +184,4 @@ using Optimizerf = OptimizerT<float>;
 using Optimizerd = OptimizerT<double>;
 using Optimizer = Optimizerf;
 
-} // namespace mini_ml::optim
+} // namespace myelin::optim

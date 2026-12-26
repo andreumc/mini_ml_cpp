@@ -2,18 +2,18 @@
 #include <iostream>
 #include <type_traits>
 
-#include <mini_ml/mini_ml.hpp>
+#include <myelin/myelin.hpp>
 
-using mini_ml::Activation;
-using mini_ml::Loss;
-using mini_ml::Matrixd;
-using mini_ml::Matrixf;
-using mini_ml::Optimizer;
-using mini_ml::ScalarTraits;
-using mini_ml::SequentialModeld;
-using mini_ml::SequentialModelf;
-using mini_ml::TrainingConfigd;
-using mini_ml::TrainingConfigf;
+using myelin::Activation;
+using myelin::Loss;
+using myelin::Matrixd;
+using myelin::Matrixf;
+using myelin::Optimizer;
+using myelin::ScalarTraits;
+using myelin::SequentialModeld;
+using myelin::SequentialModelf;
+using myelin::TrainingConfigd;
+using myelin::TrainingConfigf;
 
 namespace {
 

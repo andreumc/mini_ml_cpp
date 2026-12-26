@@ -3,9 +3,9 @@
 #include <utility>
 #include <vector>
 
-#include <mini_ml/optim/optimizer.hpp>
+#include <myelin/optim/optimizer.hpp>
 
-namespace mini_ml::optim {
+namespace myelin::optim {
 
 template <typename Scalar> struct RMSpropConfigT {
   Scalar learning_rate = static_cast<Scalar>(0.01);
@@ -128,4 +128,4 @@ using RMSpropf = RMSpropT<float>;
 using RMSpropd = RMSpropT<double>;
 using RMSprop = RMSpropf;
 
-} // namespace mini_ml::optim
+} // namespace myelin::optim

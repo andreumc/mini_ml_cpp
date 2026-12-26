@@ -1,6 +1,6 @@
 #pragma once
 
-namespace mini_ml {
+namespace myelin {
 
 namespace detail {
 
@@ -49,4 +49,4 @@ private:
   GradModeGuard guard_;
 };
 
-} // namespace mini_ml
+} // namespace myelin

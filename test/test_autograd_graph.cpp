@@ -6,37 +6,37 @@
 #include <stdexcept>
 #include <string>
 
-#include <mini_ml/mini_ml.hpp>
+#include <myelin/myelin.hpp>
 
-using mini_ml::activate;
-using mini_ml::Activation;
-using mini_ml::add_row_bias;
-using mini_ml::bce_loss;
-using mini_ml::bce_with_logits_loss;
-using mini_ml::check_gradient;
-using mini_ml::compute_loss;
-using mini_ml::export_dot;
-using mini_ml::GradModeGuard;
-using mini_ml::huber_loss;
-using mini_ml::is_grad_enabled;
-using mini_ml::leaky_relu;
-using mini_ml::Loss;
-using mini_ml::mae_loss;
-using mini_ml::matmul;
-using mini_ml::Matrixd;
-using mini_ml::Matrixf;
-using mini_ml::mean;
-using mini_ml::mse_loss;
-using mini_ml::NoGradGuard;
-using mini_ml::relu;
-using mini_ml::sigmoid;
-using mini_ml::softmax;
-using mini_ml::softmax_cross_entropy_loss;
-using mini_ml::sum;
-using mini_ml::Tensord;
-using mini_ml::Tensorf;
-using mini_ml::transpose;
-using mini_ml::write_dot_file;
+using myelin::activate;
+using myelin::Activation;
+using myelin::add_row_bias;
+using myelin::bce_loss;
+using myelin::bce_with_logits_loss;
+using myelin::check_gradient;
+using myelin::compute_loss;
+using myelin::export_dot;
+using myelin::GradModeGuard;
+using myelin::huber_loss;
+using myelin::is_grad_enabled;
+using myelin::leaky_relu;
+using myelin::Loss;
+using myelin::mae_loss;
+using myelin::matmul;
+using myelin::Matrixd;
+using myelin::Matrixf;
+using myelin::mean;
+using myelin::mse_loss;
+using myelin::NoGradGuard;
+using myelin::relu;
+using myelin::sigmoid;
+using myelin::softmax;
+using myelin::softmax_cross_entropy_loss;
+using myelin::sum;
+using myelin::Tensord;
+using myelin::Tensorf;
+using myelin::transpose;
+using myelin::write_dot_file;
 
 namespace {
 
@@ -195,7 +195,7 @@ void test_fused_activations_gradcheck() {
   mExt << -1000.0, 0.0, 1000.0;
   Tensord ext = Tensord::from_matrix(mExt, true);
   Tensord s_out = sigmoid(ext);
-  Tensord t_out = mini_ml::tanh(ext);
+  Tensord t_out = myelin::tanh(ext);
   Tensord sm_out = softmax(ext);
   check(s_out.const_view().allFinite() && t_out.const_view().allFinite() &&
             sm_out.const_view().allFinite(),
@@ -359,7 +359,7 @@ void test_mlp_autograd_end_to_end() {
     Tensord Y = Tensord::from_matrix(mY, false);
 
     auto forward = [&]() {
-      Tensord h = mini_ml::tanh(add_row_bias(matmul(X, W1), b1));
+      Tensord h = myelin::tanh(add_row_bias(matmul(X, W1), b1));
       Tensord logits = add_row_bias(matmul(h, W2), b2);
       return softmax_cross_entropy_loss(Y, logits);
     };
@@ -443,7 +443,7 @@ void test_dot_export() {
   Tensord b = Tensord::zeros(1, 2, true);
   Tensord y = Tensord::ones(2, 2, false);
 
-  Tensord h = mini_ml::tanh(add_row_bias(matmul(x, w), b));
+  Tensord h = myelin::tanh(add_row_bias(matmul(x, w), b));
   Tensord loss = bce_with_logits_loss(y, h);
 
   const std::string dot = export_dot(loss, "mlp_step");

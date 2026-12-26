@@ -2,18 +2,18 @@
 #include <iostream>
 #include <stdexcept>
 
-#include <mini_ml/core/activations.hpp>
-#include <mini_ml/mini_ml.hpp>
+#include <myelin/core/activations.hpp>
+#include <myelin/myelin.hpp>
 
-using mini_ml::Activation;
-using mini_ml::activation_backward;
-using mini_ml::activation_forward;
-using mini_ml::Loss;
-using mini_ml::Matrixd;
-using mini_ml::MatrixT;
-using mini_ml::Optimizer;
-using mini_ml::SequentialModeld;
-using mini_ml::TrainingConfigd;
+using myelin::Activation;
+using myelin::activation_backward;
+using myelin::activation_forward;
+using myelin::Loss;
+using myelin::Matrixd;
+using myelin::MatrixT;
+using myelin::Optimizer;
+using myelin::SequentialModeld;
+using myelin::TrainingConfigd;
 
 namespace {
 

@@ -4,9 +4,9 @@
 #include <utility>
 #include <vector>
 
-#include <mini_ml/optim/optimizer.hpp>
+#include <myelin/optim/optimizer.hpp>
 
-namespace mini_ml::optim {
+namespace myelin::optim {
 
 template <typename Scalar> struct SGDConfigT {
   Scalar learning_rate = static_cast<Scalar>(0.01);
@@ -106,4 +106,4 @@ using SGDf = SGDT<float>;
 using SGDd = SGDT<double>;
 using SGD = SGDf;
 
-} // namespace mini_ml::optim
+} // namespace myelin::optim

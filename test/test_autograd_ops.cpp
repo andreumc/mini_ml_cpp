@@ -2,19 +2,19 @@
 #include <iostream>
 #include <stdexcept>
 
-#include <mini_ml/autograd/autograd.hpp>
-#include <mini_ml/core/gradcheck.hpp>
+#include <myelin/autograd/autograd.hpp>
+#include <myelin/core/gradcheck.hpp>
 
-using mini_ml::add_row_bias;
-using mini_ml::check_gradient;
-using mini_ml::matmul;
-using mini_ml::Matrixd;
-using mini_ml::Matrixf;
-using mini_ml::mean;
-using mini_ml::sum;
-using mini_ml::Tensord;
-using mini_ml::Tensorf;
-using mini_ml::transpose;
+using myelin::add_row_bias;
+using myelin::check_gradient;
+using myelin::matmul;
+using myelin::Matrixd;
+using myelin::Matrixf;
+using myelin::mean;
+using myelin::sum;
+using myelin::Tensord;
+using myelin::Tensorf;
+using myelin::transpose;
 
 namespace {
 

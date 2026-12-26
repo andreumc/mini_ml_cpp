@@ -3,9 +3,9 @@
 #include <cmath>
 #include <stdexcept>
 
-#include <mini_ml/core/types.hpp>
+#include <myelin/core/types.hpp>
 
-namespace mini_ml {
+namespace myelin {
 
 enum class Loss {
   MSE,
@@ -47,7 +47,7 @@ Scalar loss_value(const Eigen::Ref<const MatrixT<Scalar>> &y_true,
                   Loss loss_type,
                   Scalar huber_delta = kDefaultHuberDelta<Scalar>) {
   static_assert(is_supported_scalar_v<Scalar>,
-                "mini_ml solo soporta float y double.");
+                "myelin solo soporta float y double.");
 
   detail::validate_loss_inputs<Scalar>(y_true, y_pred, loss_type, huber_delta);
 
@@ -109,7 +109,7 @@ Scalar loss_and_grad(const Eigen::Ref<const MatrixT<Scalar>> &y_true,
                      Loss loss_type, Eigen::Ref<MatrixT<Scalar>> d_loss,
                      Scalar huber_delta = kDefaultHuberDelta<Scalar>) {
   static_assert(is_supported_scalar_v<Scalar>,
-                "mini_ml solo soporta float y double.");
+                "myelin solo soporta float y double.");
 
   detail::validate_loss_inputs<Scalar>(y_true, y_pred, loss_type, huber_delta);
   if (d_loss.rows() != y_true.rows() || d_loss.cols() != y_true.cols()) {
@@ -216,4 +216,4 @@ MatrixT<Scalar> loss_grad(const Eigen::Ref<const MatrixT<Scalar>> &y_true,
   return d_loss;
 }
 
-} // namespace mini_ml
+} // namespace myelin

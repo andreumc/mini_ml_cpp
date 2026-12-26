@@ -4,16 +4,16 @@
 #include <string>
 #include <vector>
 
-#include <mini_ml/autograd/tensor.hpp>
-#include <mini_ml/core/gradcheck.hpp>
+#include <myelin/autograd/tensor.hpp>
+#include <myelin/core/gradcheck.hpp>
 
-using mini_ml::check_gradient;
-using mini_ml::Device;
-using mini_ml::device_name;
-using mini_ml::Matrixd;
-using mini_ml::MatrixT;
-using mini_ml::Tensord;
-using mini_ml::TensorT;
+using myelin::check_gradient;
+using myelin::Device;
+using myelin::device_name;
+using myelin::Matrixd;
+using myelin::MatrixT;
+using myelin::Tensord;
+using myelin::TensorT;
 
 namespace {
 

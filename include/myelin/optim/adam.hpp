@@ -5,9 +5,9 @@
 #include <utility>
 #include <vector>
 
-#include <mini_ml/optim/optimizer.hpp>
+#include <myelin/optim/optimizer.hpp>
 
-namespace mini_ml::optim {
+namespace myelin::optim {
 
 template <typename Scalar> struct AdamConfigT {
   Scalar learning_rate = static_cast<Scalar>(0.001);
@@ -153,4 +153,4 @@ using AdamWf = AdamWT<float>;
 using AdamWd = AdamWT<double>;
 using AdamW = AdamWf;
 
-} // namespace mini_ml::optim
+} // namespace myelin::optim

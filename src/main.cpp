@@ -1,15 +1,15 @@
 #include <iomanip>
 #include <iostream>
 
-#include <mini_ml/mini_ml.hpp>
+#include <myelin/myelin.hpp>
 
 int main() {
-  using mini_ml::Activation;
-  using mini_ml::Loss;
-  using mini_ml::Matrix;
-  using mini_ml::Optimizer;
-  using mini_ml::SequentialModel;
-  using mini_ml::TrainingConfig;
+  using myelin::Activation;
+  using myelin::Loss;
+  using myelin::Matrix;
+  using myelin::Optimizer;
+  using myelin::SequentialModel;
+  using myelin::TrainingConfig;
 
   Matrix X(4, 2);
   X << 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f, 1.0f;

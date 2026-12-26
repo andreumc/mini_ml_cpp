@@ -1,19 +1,26 @@
-# mini_ml_cpp
+# myElin
 
-Motor modular de redes neuronales en C++17 apoyado en Eigen3, orientado a
-claridad matemática, estabilidad numérica, verificación automática con
-sanitizers e inferencia eficiente en CPU (con soporte preparado para backend
-CUDA opcional). Evolución en C++ del proyecto de bajo nivel
-[`mini_ml_c`](https://github.com/zAndreu/mini_ml_c), reservando los modelos
-clásicos de aprendizaje automático para la rama en C (proximamente).
+**myElin** (inspirada en la mielina —*my-Elin*— por su foco en redes neuronales
+compactas, rápidas y limpias en C++17) es un motor modular de aprendizaje
+profundo apoyado en Eigen3, orientado a claridad matemática, estabilidad
+numérica, verificación automática con sanitizers e inferencia eficiente en CPU
+(con soporte preparado para backend CUDA opcional). Evolución en C++ del
+proyecto de bajo nivel [`mini_ml_c`](https://github.com/andreumc/mini_ml_c),
+reservando los modelos clásicos de aprendizaje automático para la rama en C
+(próximamente).
 
 ## Características
 
-- Arquitectura modular bajo `include/mini_ml/` con targets CMake por capas
-  (`mini_ml::core`, `mini_ml::autograd`, `mini_ml::nn`, `mini_ml::mini_ml`).
+- Arquitectura modular bajo `include/myelin/` con targets CMake por capas
+  (`myelin::core`, `myelin::autograd`, `myelin::optim`, `myelin::nn`,
+  `myelin::myelin`).
 - Motor de _autograd_ dinámico (`TensorT<Scalar>` con abstracción `Device`,
   operadores diferenciables, activaciones y pérdidas fusionadas, `NoGradGuard`
   RAII y exportación de grafos a Graphviz `.dot`).
+- Optimizadores desacoplados en `myelin::optim`: `SGD` (momentum, dampening,
+  Nesterov y weight decay), `RMSprop` (estándar, `centered`, momentum), `Adam`
+  (L2 acoplado), `AdamW` (weight decay desacoplado) y recorte de gradientes
+  (`clip_grad_norm` y `clip_grad_value`).
 - Precisión parametrizada con plantillas `float` (`Matrixf`, `SequentialModelf`)
   y `double` (`Matrixd`, `SequentialModeld`) en el mismo binario sobre matrices
   `RowMajor` de Eigen con instanciación explícita.
@@ -26,20 +33,19 @@ clásicos de aprendizaje automático para la rama en C (proximamente).
 - Pérdidas de regresión (`MSE`, `MAE`, `Huber`) y clasificación fusionada
   (`BCEWithLogits`, `SoftmaxCrossEntropy` con `log-sum-exp`), manteniendo
   `BinaryCrossEntropy`.
-- Optimizadores `SGD` y `Adam` (con corrección de sesgo).
 - Entrenamiento _full-batch_ y _mini-batch_ con barajado determinista y vistas
   `.topRows()` para reutilizar buffers sin reiniciar el estado de Adam en lotes
   incompletos.
 - Verificación numérica de gradientes en `double` por diferencias finitas
   centradas (`gradcheck.hpp`).
 - Compilación con CMake Presets (`debug`, `sanitize`, `release`, `bench`),
-  Ninja, soporte OpenMP opcional, suite de 8 tests en CTest e integración
+  Ninja, soporte OpenMP opcional, suite de 9 tests en CTest e integración
   continua con GitHub Actions (`release` y `sanitize`).
 
 ## Estructura del proyecto
 
 ```text
-.
+myElin/
 ├── .github/
 │   └── workflows/
 │       └── ci.yml                  # CI con presets release y sanitize
@@ -48,7 +54,7 @@ clásicos de aprendizaje automático para la rama en C (proximamente).
 ├── examples/
 │   └── autograd_dot.cpp            # Ejemplo de exportación del grafo a Graphviz (.dot)
 ├── include/
-│   └── mini_ml/
+│   └── myelin/
 │       ├── autograd/
 │       │   ├── autograd.hpp        # Operadores diferenciables, activaciones y pérdidas fusionadas
 │       │   ├── dot_export.hpp      # Exportación del grafo computacional a Graphviz (.dot)
@@ -61,7 +67,12 @@ clásicos de aprendizaje automático para la rama en C (proximamente).
 │       │   └── types.hpp           # Tipos RowMajor y traits float/double
 │       ├── nn/
 │       │   └── sequential.hpp      # Modelo secuencial parametrizado por precisión
-│       └── mini_ml.hpp             # Cabecera paraguas de la API pública
+│       ├── optim/
+│       │   ├── adam.hpp            # Adam (L2 acoplado) y AdamW (weight decay desacoplado)
+│       │   ├── optimizer.hpp       # Clase base OptimizerT y clipping de gradientes
+│       │   ├── rmsprop.hpp         # RMSprop (alpha, centered, momentum, weight decay)
+│       │   └── sgd.hpp             # SGD (momentum, dampening, Nesterov, weight decay)
+│       └── myelin.hpp              # Cabecera paraguas de la API pública
 ├── src/
 │   ├── nn/
 │   │   └── sequential.cpp          # Implementación e instanciación explícita float/double
@@ -72,6 +83,7 @@ clásicos de aprendizaje automático para la rama en C (proximamente).
 │   ├── test_autograd_ops.cpp       # Tests de operadores básicos y grafo dinámico
 │   ├── test_gradcheck.cpp          # Tests de gradcheck y cadena MLP de 2 capas
 │   ├── test_losses.cpp             # Tests de pérdidas y variantes fusionadas
+│   ├── test_optim.cpp              # Tests de SGD, RMSprop, Adam/AdamW, clipping y XOR
 │   ├── test_precision.cpp          # Tests de precisión float/double y reproducibilidad
 │   ├── test_smoke.cpp              # Tests automáticos (mini-batch, XOR, validaciones)
 │   └── test_tensor.cpp             # Tests de Tensor, vistas externas y gradientes
@@ -93,11 +105,14 @@ clásicos de aprendizaje automático para la rama en C (proximamente).
 ## Compilación y pruebas
 
 ```sh
+git clone https://github.com/andreumc/myElin.git
+cd myElin
+
 # Release (OpenMP + -O3 -march=native)
 cmake --preset release
 cmake --build --preset release
 ctest --preset release
-./build/release/mini_ml
+./build/release/myelin
 
 # Depuración con AddressSanitizer y UndefinedBehaviorSanitizer
 cmake --preset sanitize
@@ -119,34 +134,34 @@ ln -sf build/release/compile_commands.json compile_commands.json
 ## Uso rápido
 
 ```cpp
-#include <mini_ml/mini_ml.hpp>
+#include <myelin/myelin.hpp>
 
-mini_ml::SequentialModel model;
-model.add_layer(2, 8, mini_ml::Activation::ReLU);
-model.add_layer(8, 1, mini_ml::Activation::Sigmoid);
+myelin::SequentialModel model;
+model.add_layer(2, 8, myelin::Activation::ReLU);
+model.add_layer(8, 1, myelin::Activation::Sigmoid);
 
-mini_ml::TrainingConfig cfg;
-cfg.loss = mini_ml::Loss::BinaryCrossEntropy;
-cfg.optimizer = mini_ml::Optimizer::Adam;
+myelin::TrainingConfig cfg;
+cfg.loss = myelin::Loss::BinaryCrossEntropy;
+cfg.optimizer = myelin::Optimizer::Adam;
 cfg.learning_rate = 0.03f;
 cfg.epochs = 600;
 cfg.batch_size = 0; // 0 = full-batch
 cfg.seed = 42;
 
 model.fit(X, y, cfg);
-mini_ml::Matrix preds = model.predict(X);
+myelin::Matrix preds = model.predict(X);
 ```
 
 ## Visualización del grafo de autograd (Graphviz)
 
 Cualquier tensor resultante de operaciones diferenciables puede exportarse a
-formato `.dot` con `mini_ml::export_dot(root, nombre)` o guardarse en disco con
-`mini_ml::write_dot_file(root, ruta, nombre)`. Los parámetros entrenables
+formato `.dot` con `myelin::export_dot(root, nombre)` o guardarse en disco con
+`myelin::write_dot_file(root, ruta, nombre)`. Los parámetros entrenables
 (`requires_grad=true`) se muestran en azul, las constantes con borde discontinuo
 y las operaciones como elipses.
 
 El repositorio incluye el ejemplo `example_autograd_dot` (compilado con
-`-DML_BUILD_EXAMPLES=ON`, activado por defecto):
+`-DMYELIN_BUILD_EXAMPLES=ON`, activado por defecto):
 
 ```sh
 # Generar y renderizar directamente en SVG (sin archivos temporales en el repo)
@@ -166,7 +181,7 @@ salida DOT en cualquier visor online de Graphviz.
 
 ## Hoja de ruta
 
-- **v1.1.0 (completada):** modularización en `include/mini_ml/`, precisión
+- **v1.1.0 (completada):** modularización en `include/myelin/`, precisión
   parametrizada (`float`/`double`), `LeakyReLU`/`Tanh`/`Softmax`, pérdidas
   fusionadas (`BCEWithLogits`, `SoftmaxCrossEntropy`) y verificación numérica de
   gradientes (_gradcheck_ en `double`).
@@ -176,7 +191,7 @@ salida DOT en cualquier visor online de Graphviz.
   _LR schedulers_); capas modulares (`Module`, `Dense`, `Dropout`) con camino
   de inferencia desacoplado; `DataLoader`/CSV/preprocesado; validación con
   _early stopping_ y `partial_fit`; referencia cruzada frente a NumPy/PyTorch;
-  empaquetado CMake (`install()`, `mini_mlConfig.cmake` y `FetchContent`).
+  empaquetado CMake (`install()`, `myelinConfig.cmake` y `FetchContent`).
 - **v2.1.0:** métricas de evaluación (`accuracy`, matriz de confusión, `F1`,
   $R^2$, logger CSV) y serialización binaria versionada con checkpoints del
   optimizador.
@@ -187,7 +202,7 @@ salida DOT en cualquier visor online de Graphviz.
 - **v3.0.0 – v3.2.0 (etapa opcional):** series temporales (`LayerNorm`, `GELU`,
   `Conv1D`), visión ligera (`Tensor4D`, `Conv2D`, _pooling_, `BatchNorm2D`) y
   backend opcional CUDA (`cuBLAS` y _kernels_ propios tras
-  `-DML_ENABLE_CUDA=ON`, manteniendo CPU/Eigen por defecto).
+  `-DMYELIN_ENABLE_CUDA=ON`, manteniendo CPU/Eigen por defecto).
 
 ## Licencia
 

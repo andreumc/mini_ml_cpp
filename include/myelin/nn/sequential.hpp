@@ -3,11 +3,11 @@
 #include <cstdint>
 #include <vector>
 
-#include <mini_ml/core/activations.hpp>
-#include <mini_ml/core/losses.hpp>
-#include <mini_ml/core/types.hpp>
+#include <myelin/core/activations.hpp>
+#include <myelin/core/losses.hpp>
+#include <myelin/core/types.hpp>
 
-namespace mini_ml {
+namespace myelin {
 
 enum class Optimizer { SGD, Adam };
 
@@ -19,7 +19,7 @@ struct LayerSpec {
 
 template <typename Scalar> struct TrainingConfigT {
   static_assert(is_supported_scalar_v<Scalar>,
-                "mini_ml solo soporta float y double.");
+                "myelin solo soporta float y double.");
 
   Loss loss = Loss::MSE;
   Scalar huber_delta = kDefaultHuberDelta<Scalar>;
@@ -33,7 +33,7 @@ template <typename Scalar> struct TrainingConfigT {
 
 template <typename Scalar> class SequentialModelT {
   static_assert(is_supported_scalar_v<Scalar>,
-                "mini_ml solo soporta float y double.");
+                "myelin solo soporta float y double.");
 
 public:
   using MatrixType = MatrixT<Scalar>;
@@ -94,4 +94,4 @@ using SequentialModelf = SequentialModelT<float>;
 using SequentialModeld = SequentialModelT<double>;
 using SequentialModel = SequentialModelf;
 
-} // namespace mini_ml
+} // namespace myelin

@@ -7,9 +7,9 @@
 #include <type_traits>
 #include <utility>
 
-#include <mini_ml/core/types.hpp>
+#include <myelin/core/types.hpp>
 
-namespace mini_ml {
+namespace myelin {
 
 struct GradCheckConfig {
   double eps = ScalarTraits<double>::gradcheck_eps; // 1e-6
@@ -166,4 +166,4 @@ check_gradient(Eigen::MatrixBase<ParamDerived> &param,
   return res;
 }
 
-} // namespace mini_ml
+} // namespace myelin
