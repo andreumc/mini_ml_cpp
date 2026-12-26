@@ -12,4 +12,5 @@
 #include <myelin/optim/adam.hpp>
 #include <myelin/optim/optimizer.hpp>
 #include <myelin/optim/rmsprop.hpp>
+#include <myelin/optim/scheduler.hpp>
 #include <myelin/optim/sgd.hpp>

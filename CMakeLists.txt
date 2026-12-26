@@ -124,6 +124,11 @@ if(MYELIN_BUILD_TESTS)
   target_link_libraries(test_optim PRIVATE myelin::myelin)
   target_compile_options(test_optim PRIVATE ${MYELIN_WARNINGS})
   add_test(NAME test_optim COMMAND test_optim)
+
+  add_executable(test_scheduler test/test_scheduler.cpp)
+  target_link_libraries(test_scheduler PRIVATE myelin::myelin)
+  target_compile_options(test_scheduler PRIVATE ${MYELIN_WARNINGS})
+  add_test(NAME test_scheduler COMMAND test_scheduler)
 endif()
 
 if(MYELIN_BUILD_EXAMPLES)
