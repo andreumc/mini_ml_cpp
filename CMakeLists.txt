@@ -47,6 +47,11 @@ add_library(mini_ml_autograd INTERFACE)
 add_library(mini_ml::autograd ALIAS mini_ml_autograd)
 target_link_libraries(mini_ml_autograd INTERFACE mini_ml::core)
 
+# Capa optim (optimizadores y schedulers header-only)
+add_library(mini_ml_optim INTERFACE)
+add_library(mini_ml::optim ALIAS mini_ml_optim)
+target_link_libraries(mini_ml_optim INTERFACE mini_ml::autograd)
+
 # Capa nn (modelos y entrenamiento)
 add_library(mini_ml_nn STATIC
     src/nn/sequential.cpp
@@ -64,6 +69,7 @@ add_library(mini_ml::mini_ml ALIAS mini_ml_lib)
 target_link_libraries(mini_ml_lib INTERFACE
     mini_ml::core
     mini_ml::autograd
+    mini_ml::optim
     mini_ml::nn
 )
 
@@ -113,6 +119,11 @@ if(ML_BUILD_TESTS)
   target_link_libraries(test_autograd_graph PRIVATE mini_ml::mini_ml)
   target_compile_options(test_autograd_graph PRIVATE ${ML_WARNINGS})
   add_test(NAME test_autograd_graph COMMAND test_autograd_graph)
+
+  add_executable(test_optim test/test_optim.cpp)
+  target_link_libraries(test_optim PRIVATE mini_ml::mini_ml)
+  target_compile_options(test_optim PRIVATE ${ML_WARNINGS})
+  add_test(NAME test_optim COMMAND test_optim)
 endif()
 
 if(ML_BUILD_EXAMPLES)

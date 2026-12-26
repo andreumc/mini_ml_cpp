@@ -9,3 +9,7 @@
 #include <mini_ml/core/losses.hpp>
 #include <mini_ml/core/types.hpp>
 #include <mini_ml/nn/sequential.hpp>
+#include <mini_ml/optim/adam.hpp>
+#include <mini_ml/optim/optimizer.hpp>
+#include <mini_ml/optim/rmsprop.hpp>
+#include <mini_ml/optim/sgd.hpp>
